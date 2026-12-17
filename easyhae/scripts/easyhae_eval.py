@@ -67,6 +67,10 @@ class Page(HTMLParser):
         self.text_chunks = []
         self.lang = ""
         self.audience = []
+        self.subtitle = None
+        self._sub = None
+        self.sections = []   # 'sources' or 'other', in document order
+        self.src_refs = []   # href targets like src-1
         self.skip = 0  # inside script/style
         self.dup_ids = []
         self._ids = set()
@@ -125,6 +129,12 @@ class Page(HTMLParser):
             self.num_cells += 1
         if tag in ("h1", "h2"):
             self.cur = (tag, [])
+        if tag == "p" and "subtitle" in cls and self.subtitle is None:
+            self._sub = []
+        if tag == "section":
+            self.sections.append("sources" if "sources" in cls else "other")
+        if tag == "a" and (a.get("href") or "").startswith("#src-"):
+            self.src_refs.append(a["href"][1:])
 
     def handle_endtag(self, tag):
         if tag == "head":
@@ -139,6 +149,8 @@ class Page(HTMLParser):
             self.skip -= 1
         if tag == "svg" and self.in_svg:
             self.in_svg -= 1
+        if tag == "p" and self._sub is not None:
+            self.subtitle = " ".join("".join(self._sub).split()); self._sub = None
         if self.cur and tag == self.cur[0]:
             text = " ".join("".join(self.cur[1]).split())
             (self.h1 if tag == "h1" else self.h2).append(text)
@@ -152,6 +164,8 @@ class Page(HTMLParser):
             return
         if self.cur:
             self.cur[1].append(data)
+        if self._sub is not None:
+            self._sub.append(data)
         if not self.in_svg:
             self.text_chunks.append(data)
 
@@ -256,6 +270,16 @@ def lint(path):
         acr = sorted(set(re.findall(r"\b[A-Z]{2,}\b", body_text)))
         if acr:
             warnings.append(f"English acronyms on a {age} page: {acr[:8]}; use Korean words or explain each next to it")
+    if p.subtitle:
+        parts = [x.strip() for x in p.subtitle.split("·") if x.strip()]
+        cues = re.findall(r"대상|독자|용$|사람용|\bfor\b|audience|출처|source|data:|자료:|근거", p.subtitle, re.I)
+        if len(parts) > 2 or cues:
+            warnings.append(f"subtitle should be 'topic · date' only (no reader, no source): '{p.subtitle}'")
+    if "sources" in p.sections and p.sections[-1] != "sources":
+        warnings.append("section.sources is not the last section; sources and evidence go at the very end")
+    missing_src = sorted(set(r for r in p.src_refs if r not in p._ids))
+    if missing_src:
+        errors.append(f"source markers point to missing items: {missing_src}")
     if not p.lang:
         warnings.append("<html lang> not set (controls fall back to English)")
 

@@ -22,7 +22,7 @@
     {
       "id": 4,
       "prompt": "스마트폰으로 받은 문자 속 링크를 누르면 왜 위험한지, 우리 부모님(70대)도 알게 쉽게 설명해줘.",
-      "expected_output": "Korean HTML page with <html data-audience=\"senior\">: subtitle names the reader, summary box labeled 핵심 요약, 합니다체, sentences ≤ 60 chars (lint clean for senior), no unexplained English acronyms (URL, OTP, APK replaced or explained inline), examples from bank/family life, numbered 'what to do' steps, ≤ 4 items per list, nothing hover-only. Final message states the audience (senior + general) and the score log.",
+      "expected_output": "Korean HTML page with <html data-audience=\"senior\">: file name ends in -senior.html, reader not named on the page, summary box labeled 핵심 요약, 합니다체, sentences ≤ 60 chars (lint clean for senior), no unexplained English acronyms (URL, OTP, APK replaced or explained inline), examples from bank/family life, numbered 'what to do' steps, ≤ 4 items per list, nothing hover-only. Final message states the audience (senior + general) and the score log.",
       "files": []
     },
     {

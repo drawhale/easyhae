@@ -38,7 +38,7 @@ Write these four lines for yourself before designing anything:
 - **Takeaway**: the whole page in one sentence. This becomes the page title.
 - **Language**: write the page in the user's language (Korean request → Korean page), even though this skill is written in English.
 
-Show the reader in the page subtitle (`· 대상: 개발자`) and set `<html data-audience="…">` when the profile has a template setting (audience.md §5).
+Don't write the reader into the page. Put a short reader tag in the file name instead (step 7), and set `<html data-audience="…">` when the profile has a template setting (audience.md §5).
 
 Ask the user only if the reader or purpose is genuinely ambiguous and would change the page substantially. Otherwise pick sensible defaults and state them in your final message.
 
@@ -126,6 +126,7 @@ The template ships the visual system, so don't restyle it per page:
 | Step-through | `<figure class="stepper">` containing a Mermaid diagram with `data-steps` (or any elements with `data-step`), plus `.stepper-caption` with `<p data-step="n">` captions |
 | KPI tiles | `.kpis > .kpi` with `.k-label`, `.k-value`, `.k-delta.good` / `.k-delta.bad` |
 | Callouts | `.callout.example` / `.callout.analogy` / `.callout.warn`, each with `<span class="label">` |
+| Sources (last section) | `<section class="sources"><h2 id="sources">출처</h2><ol><li id="src-1">…</li></ol></section>`; cite with `<sup><a href="#src-1">1</a></sup>` |
 | Collapsible detail, TOC | `<details><summary>`; the TOC is automatic from `main h2[id]` |
 
 **Chart spec** (the template maps it to Chart.js with theme colors, direct value labels, and themed tooltips):
@@ -152,8 +153,10 @@ Rules for the build:
 - **Title is the takeaway sentence**, not a topic label. Same for chart and table titles: "Sales rebounded from Q3", not "Monthly sales".
 - **A TL;DR box at the top** with 2–4 lines: conclusion, why it matters, what to do.
 - **Headings are statements** a skimmer can read as the story.
+- **Subtitle = topic · date, nothing else**: `<p class="subtitle">Redis 캐시 도입안 · 2026년 12월</p>`. No reader ("for new developers", "대상: …"), no data source, no evidence.
+- **Sources and evidence go at the very end**, in a last section `<section class="sources"><h2 id="sources">출처</h2><ol>…</ol></section>` (`Sources` in English). One item per source: what it is, date or version, and a link if there is one. Figure captions (`.fig-sub`) keep only units, period, and how to read the figure; where a figure or claim relies on a source, add a numbered marker `<sup><a href="#src-1">1</a></sup>` that points to `<li id="src-1">`. Omit the section when nothing needs citing.
 - **One accent per view.** Never encode meaning by color alone; add labels or shapes.
-- Save to `./easyhae-output/<slug>.html` in the current working directory unless the user named a path.
+- Save to `./easyhae-output/<slug>-<reader>.html` in the current working directory unless the user named a path. `<reader>` is the short audience tag: `general` for the default, otherwise the non-default parts joined by `-` (`senior`, `ceo`, `senior-ceo`, `developer`, `designer`). Example: `redis-cache-proposal-ceo.html`.
 - **Delivery.** Some viewers (file previews, remote IDE file links) serve HTML with a Content-Security-Policy that blocks inline styles and scripts. The page then looks completely unstyled: black diagram shapes, bare tables. If the user may open it through such a viewer, serve the folder over HTTP and give that URL. In bb, run `bb connect expose <port>` for remote viewers.
 
 ### 8. Score and revise (max 3 rounds)

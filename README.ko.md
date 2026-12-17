@@ -164,7 +164,7 @@ Gemini CLI는 `gemini skills link ./easyhae`로 링크를 대신 만들 수 있�
 
 ### 쓰는 법
 
-자료(파일, 폴더, 링크, 붙여 넣은 글)를 알려 주고 "이해하기 쉽게 설명해줘", "한눈에 보이게 정리해줘", "explain this simply", "ELI5"처럼 말하면 됩니다. 결과는 `./easyhae-output/<slug>.html`에 저장되고, 마지막 메시지에 점수 기록이 함께 나옵니다.
+자료(파일, 폴더, 링크, 붙여 넣은 글)를 알려 주고 "이해하기 쉽게 설명해줘", "한눈에 보이게 정리해줘", "explain this simply", "ELI5"처럼 말하면 됩니다. 결과는 `./easyhae-output/<slug>-<독자>.html`에 저장됩니다(예: `dns-general.html`, `redis-cache-ceo.html`). 독자는 파일 이름에만 남고 페이지에는 적지 않습니다. 출처는 문서 맨 끝에 모아 두고, 마지막 메시지에 점수 기록이 함께 나옵니다.
 
 ### 페이지가 깨져 보일 때
 

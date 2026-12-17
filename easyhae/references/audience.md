@@ -91,7 +91,7 @@ Write these five lines into your notes (step 2) so the scoring pass can check ag
 
 ## 5. Show the audience on the page
 
-Put the reader in the subtitle so readers know who it is for: `… · 대상: 개발자` / `… · for: executives`. For the default, write `· 대상: 누구나` or omit it.
+Don't write the reader into the page (not in the title, subtitle, or body). The page should simply read right for them. Record the reader only as a short tag at the end of the file name: `<slug>-general.html` for the default, otherwise the non-default parts joined by `-`, e.g. `-senior`, `-ceo`, `-senior-ceo`, `-developer`, `-designer`.
 
 For `child` and `senior` in Korean, label the summary box `핵심 요약` instead of `TL;DR`: `<div class="tldr"><strong>핵심 요약</strong>…`.
 
@@ -106,4 +106,4 @@ Set `data-audience` on `<html>` when the profile has a template setting (`child`
 - [ ] Sentence length fits the profile (lint uses `data-audience`).
 - [ ] Tone and register fit the age (Korean 해요체/합니다체/한다체).
 - [ ] Forms and load fit the profile (child: no wide tables; ceo: one-screen conclusion).
-- [ ] The subtitle names the reader (or the default is stated in the final message).
+- [ ] The reader is not named on the page; the file name carries the reader tag, and the final message states the reader.

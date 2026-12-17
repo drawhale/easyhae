@@ -102,6 +102,11 @@
   h3 { font-size: 1.12rem; margin: 2rem 0 .6rem; }
   p { margin: 0 0 1rem; }
   .note { color: var(--fg-soft); font-size: .9rem; }
+  section.sources { border-top: 1px solid var(--line); padding-top: 1.25rem; color: var(--fg-soft); font-size: .88rem; }
+  section.sources h2 { font-size: 1rem; color: var(--fg); }
+  section.sources ol { padding-left: 1.3rem; } section.sources li { margin: .3rem 0; }
+  section.sources li:target { background: var(--accent-soft); color: var(--fg); border-radius: 4px; }
+  sup a { text-decoration: none; font-weight: 600; padding: 0 .1em; }
   ul, ol { padding-left: 1.3rem; }
   li + li { margin-top: .25rem; }
 
@@ -237,7 +242,7 @@
     <!-- ===== HEADER: title = the takeaway sentence ===== -->
     <header class="page">
       <h1>Caching makes repeat page loads about 10× faster</h1>
-      <p class="subtitle">How the shop's product page loads · for the new operations team · data: Dec 2026 load tests</p>
+      <p class="subtitle">How the shop's product page loads · Dec 2026</p>
       <div class="controls" id="controls"></div>
       <div class="tldr">
         <strong>TL;DR</strong>
@@ -283,7 +288,7 @@ flowchart LR
         <h2 id="speed">The cache is ten times faster than the server path</h2>
         <figure>
           <div class="fig-title">Median load time (ms, lower is better)</div>
-          <div class="fig-sub">Load test, 10,000 requests, Dec 2026</div>
+          <div class="fig-sub">10,000 requests, Dec 2026<sup><a href="#src-1">1</a></sup></div>
           <div class="chart-box h-sm"><canvas data-chart aria-label="Cache 40 ms versus server 420 ms" role="img"></canvas></div>
           <script type="application/json" class="chart-spec">
             {"type": "bar", "horizontal": true, "labels": ["Cache", "Server"],
@@ -333,6 +338,14 @@ flowchart LR
         <details><summary>Can customers see an old price? Only for a moment after a failed clear.</summary>
           <p>If step 2 fails, the old price stays until the 300 s expiry. The admin screen shows a warning when this happens.</p>
         </details>
+      </section>
+
+      <!-- Sources and evidence always go last. Captions keep only units/period; cite with <sup><a href="#src-n">n</a></sup>. -->
+      <section class="sources">
+        <h2 id="sources">Sources</h2>
+        <ol>
+          <li id="src-1">Product page load test, 10,000 requests, staging, Dec 2026.</li>
+        </ol>
       </section>
     </main>
   </div>

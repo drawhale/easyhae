@@ -166,7 +166,7 @@ read `easyhae/SKILL.md` and follow its workflow. Paths in it are relative to `ea
 
 ### Using it
 
-Point the agent at your material (files, folders, URLs, pasted text) and ask in plain words: "이해하기 쉽게 설명해줘", "한눈에 보이게 정리해줘", "explain this simply", "ELI5", "make an explainer". Pages are saved to `./easyhae-output/<slug>.html`, and the final message includes the score log.
+Point the agent at your material (files, folders, URLs, pasted text) and ask in plain words: "이해하기 쉽게 설명해줘", "한눈에 보이게 정리해줘", "explain this simply", "ELI5", "make an explainer". Pages are saved to `./easyhae-output/<slug>-<reader>.html` (e.g. `dns-general.html`, `redis-cache-ceo.html`); the reader appears only in the file name, not on the page. Sources go in a final section, and the final message includes the score log.
 
 ### Viewing the page
 

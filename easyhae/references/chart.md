@@ -29,7 +29,7 @@ Hue, size, orientation, motion pop out within ~200 ms. So **highlight one thing 
 ### 1.3 Reading order
 Readers go **title → axes/labels → shape → details**.
 - **Title states the conclusion** ("Sales rebounded from Q3"), not the topic (Knaflic).
-- Subtitle carries units, period, source.
+- Subtitle carries units and period. The data source goes in the page's final Sources section, with a numbered marker in the subtitle if needed.
 - Label axes unless the title/labels already say it.
 
 ### 1.4 Color
@@ -198,7 +198,7 @@ For general readers, **familiar charts (bar, line, simple pie) beat novel ones.*
 - Pick the height class by content: `chart-box h-sm` (≤ 3 bars), default (most charts), `h-lg` (many categories).
 - Chart.js covers bar, line, and doughnut. For other chart types (slopegraph, dumbbell, waterfall, small multiples), approximate with a supported type (a slopegraph is a two-point line chart; a dumbbell can be a table with in-cell values), or say in the report that the ideal chart type wasn't available.
 - **Always include the numbers as a table** in `<details class="chart-data">`. It is the accessible alternative, the offline fallback (the template opens it automatically when Chart.js can't load), and where readers verify the values.
-- `.fig-title` states the conclusion; `.fig-sub` gives units, period, and source.
+- `.fig-title` states the conclusion; `.fig-sub` gives units and period. Sources go in the final `section.sources` (SKILL.md step 7).
 
 ## 5. Checklist
 - [ ] Title states the conclusion?
