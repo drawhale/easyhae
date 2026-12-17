@@ -197,6 +197,7 @@
   pre.mermaid g.node.accent text { font-weight: 700; }
   pre.mermaid .nb-off { opacity: .18; }
   pre.mermaid g.node.nb-on rect, pre.mermaid g.node.nb-on polygon, pre.mermaid g.node.nb-on circle, pre.mermaid g.node.is-linked rect, pre.mermaid g.node.is-linked polygon { stroke: var(--accent-fill); stroke-width: 2.5px; }
+  pre.mermaid g.node.is-linked rect, pre.mermaid g.node.is-linked polygon, pre.mermaid g.node.is-linked circle { fill: var(--accent-soft); }
   pre.mermaid g.edge.nb-on path:not(.marker) { stroke: var(--accent-fill); stroke-width: 2.5px; }
   pre.mermaid g.edge.nb-on path.marker { fill: var(--accent-fill); }
 
@@ -396,7 +397,14 @@ flowchart LR
   document.addEventListener("focusout", function () { if (!pinned) applyLink(null); });
   document.addEventListener("click", function (e) {
     var t = linkTarget(e);
-    if (t) { var k = t.getAttribute("data-link"); pinned = pinned === k ? null : k; applyLink(pinned || k); }
+    if (t) {
+      var k = t.getAttribute("data-link"); pinned = pinned === k ? null : k; applyLink(pinned || k);
+      // Jump any stepper that holds the same key to that element's step, so it isn't left faded.
+      if (pinned) $$(".stepper").forEach(function (box) {
+        var hit = $$('[data-link="' + k + '"][data-step]', box)[0];
+        if (hit && box._goTo) box._goTo(+hit.getAttribute("data-step"));
+      });
+    }
     else if (pinned) { pinned = null; applyLink(null); }
   });
   document.addEventListener("keydown", function (e) {
@@ -447,6 +455,7 @@ flowchart LR
     next.onclick = function () { if (cur < (box._max || 1)) { cur++; render(); } };
     allBtn.onclick = function () { all = !all; render(); };
     box._stepRender = render;
+    box._goTo = function (n) { all = false; cur = n; render(); };
     render();
   });
   document.addEventListener("easyhae:rendered", function () { $$(".stepper").forEach(function (b) { if (b._stepRender) b._stepRender(); }); });
