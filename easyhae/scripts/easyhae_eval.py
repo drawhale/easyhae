@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""easyhae evaluation helper.
+
+  lint  <page.html>   mechanical checks that feed the rubric (facts, not judgments)
+  score <scores.json> weighted score, purpose threshold, gates, fix list
+
+Standard library only.
+"""
+import json
+import re
+import sys
+from html.parser import HTMLParser
+
+ITEMS = "ABCDEFGHIJKL"
+NAMES = {
+    "A": "Takeaway & purpose", "B": "Order", "C": "Load", "D": "Text clarity",
+    "E": "Concreteness", "F": "Form fit", "G": "Table quality", "H": "Chart quality",
+    "I": "Diagram quality", "J": "Interactivity", "K": "Accuracy", "L": "Rendering & a11y",
+}
+PURPOSES = {
+    "decision":  ({"A": 3, "B": 2, "F": 2}, 85),
+    "status":    ({"A": 2, "G": 2, "H": 2}, 80),
+    "teach":     ({"E": 3, "B": 2, "D": 2, "I": 2}, 85),
+    "howto":     ({"B": 3, "D": 2, "C": 2}, 85),
+    "persuade":  ({"A": 2, "E": 2, "B": 2}, 80),
+    "incident":  ({"A": 2, "B": 2, "K": 3}, 85),
+    "compare":   ({"G": 3, "F": 2, "A": 2}, 85),
+    "reference": ({"G": 2, "C": 2, "F": 2}, 75),
+}
+GATES = [("K", 2, "Accuracy (K = 2)"), ("A", 1, "Point (A >= 1)"), ("L", 1, "Renders (L >= 1)")]
+
+ALLOWED_EXTERNAL = (
+    "https://cdn.jsdelivr.net/npm/chart.js@4.6.3/",
+    "https://cdn.jsdelivr.net/npm/simple-datatables@10.4.0/",
+    "https://cdn.jsdelivr.net/npm/mermaid@13.0.0/",
+    "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/",
+)
+
+LABEL_HEADINGS = {
+    "overview", "introduction", "background", "summary", "details", "conclusion", "appendix",
+    "개요", "소개", "배경", "요약", "상세", "결론", "부록", "기타", "참고",
+}
+
+
+BLOCKS = {"p", "li", "h1", "h2", "h3", "h4", "td", "th", "caption", "summary", "div", "figcaption", "dt", "dd"}
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.h1, self.h2 = [], []
+        self.cur = None  # (tag, buffer)
+        self.has_tldr = False
+        self.external = []
+        self.svgs = 0
+        self.svg_titles = 0
+        self.in_svg = 0
+        self.svg_has_title = False
+        self.tables = 0
+        self.captions = 0
+        self.num_cells = 0
+        self.text_chunks = []
+        self.lang = ""
+        self.skip = 0  # inside script/style
+        self.dup_ids = []
+        self._ids = set()
+        self.has_script = False
+        self.in_head = False
+        self.chart_specs = []   # raw JSON text per chart-spec script
+        self.canvases = 0
+        self.chart_tables = 0
+        self.mermaids = []      # source text per pre.mermaid
+        self._cap = None        # "spec" | "mermaid" while capturing
+        self._buf = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "head":
+            self.in_head = True
+        if tag == "html":
+            self.lang = (a.get("lang") or "").lower()
+        if a.get("id"):
+            if a["id"] in self._ids:
+                self.dup_ids.append(a["id"])
+            self._ids.add(a["id"])
+        cls = (a.get("class") or "").split()
+        if "tldr" in cls:
+            self.has_tldr = True
+        for key in ("src", "href"):
+            v = a.get(key) or ""
+            if re.match(r"^(https?:)?//", v) and tag in ("script", "link", "img", "iframe", "source", "video", "audio"):
+                self.external.append(f"<{tag} {key}={v}>")
+        if tag == "script" and "chart-spec" in cls:
+            self._cap, self._buf = "spec", []
+        if tag == "pre" and "mermaid" in cls:
+            self._cap, self._buf = "mermaid", []
+        if tag == "canvas" and "data-chart" in a:
+            self.canvases += 1
+        if tag == "details" and "chart-data" in cls:
+            self.chart_tables += 1
+        if tag in ("script", "style"):
+            self.skip += 1
+            if tag == "script":
+                self.has_script = True
+        if tag == "svg":
+            self.in_svg += 1
+            if self.in_svg == 1:
+                self.svgs += 1
+                self.svg_has_title = False
+        if tag == "title" and self.in_svg and not self.svg_has_title:
+            self.svg_has_title = True
+            self.svg_titles += 1
+        if tag == "table":
+            self.tables += 1
+        if tag == "caption":
+            self.captions += 1
+        if tag == "td" and "num" in cls:
+            self.num_cells += 1
+        if tag in ("h1", "h2"):
+            self.cur = (tag, [])
+
+    def handle_endtag(self, tag):
+        if tag == "head":
+            self.in_head = False
+        if self._cap == "spec" and tag == "script":
+            self.chart_specs.append("".join(self._buf)); self._cap = None
+        if self._cap == "mermaid" and tag == "pre":
+            self.mermaids.append("".join(self._buf)); self._cap = None
+        if tag in BLOCKS:
+            self.text_chunks.append("\n")
+        if tag in ("script", "style") and self.skip:
+            self.skip -= 1
+        if tag == "svg" and self.in_svg:
+            self.in_svg -= 1
+        if self.cur and tag == self.cur[0]:
+            text = " ".join("".join(self.cur[1]).split())
+            (self.h1 if tag == "h1" else self.h2).append(text)
+            self.cur = None
+
+    def handle_data(self, data):
+        if self._cap:
+            self._buf.append(data)
+            return
+        if self.skip or self.in_head:
+            return
+        if self.cur:
+            self.cur[1].append(data)
+        if not self.in_svg:
+            self.text_chunks.append(data)
+
+
+def split_sentences(text):
+    parts = re.split(r"\n+|(?<=[.!?。])\s+|(?<=다\.)|(?<=요\.)", text)
+    return [p.strip() for p in parts if len(p.strip()) > 1]
+
+
+def lint(path):
+    raw = open(path, encoding="utf-8").read()
+    p = Page()
+    p.feed(raw)
+    errors, warnings, info = [], [], {}
+
+    if len(p.h1) != 1:
+        errors.append(f"expected exactly one <h1>, found {len(p.h1)}")
+    else:
+        h1 = p.h1[0]
+        info["h1"] = h1
+        if h1.strip().lower() in LABEL_HEADINGS or len(h1) < 8:
+            warnings.append(f"<h1> looks like a label, not a takeaway sentence: '{h1}'")
+    if not p.has_tldr:
+        errors.append("no TL;DR block (.tldr)")
+    info["h2"] = p.h2
+    labels = [h for h in p.h2 if h.strip().lower() in LABEL_HEADINGS]
+    if labels:
+        warnings.append(f"label-style <h2> headings (prefer statements): {labels}")
+    extra = [e for e in p.external if not any(u in e for u in ALLOWED_EXTERNAL)]
+    if extra:
+        warnings.append(f"external resources beyond the template's pinned libraries: {extra}")
+    for i, raw_spec in enumerate(p.chart_specs, 1):
+        try:
+            spec = json.loads(raw_spec)
+            if spec.get("type") not in ("bar", "line", "doughnut"):
+                errors.append(f"chart {i}: type must be bar, line, or doughnut")
+            labels = spec.get("labels") or []
+            for sr in spec.get("series") or []:
+                if len(sr.get("data") or []) != len(labels):
+                    errors.append(f"chart {i}: series '{sr.get('name')}' has {len(sr.get('data') or [])} values for {len(labels)} labels")
+            if not spec.get("series"):
+                errors.append(f"chart {i}: no series")
+        except json.JSONDecodeError as e:
+            errors.append(f"chart {i}: chart-spec is not valid JSON ({e.msg})")
+    if p.canvases != len(p.chart_specs):
+        errors.append(f"{p.canvases} canvas[data-chart] but {len(p.chart_specs)} chart-spec scripts")
+    if p.canvases and p.chart_tables < p.canvases:
+        warnings.append(f"{p.canvases - p.chart_tables} chart(s) without a <details class=\"chart-data\"> data table")
+    for i, src in enumerate(p.mermaids, 1):
+        first = src.strip().splitlines()[0] if src.strip() else ""
+        body = "\n".join(l for l in src.strip().splitlines()[1:] if not re.match(r"\s*(classDef|class|style|linkStyle|click|%%)", l))
+        body = re.sub(r"\|[^|\n]*\|", " ", body)                # drop edge labels
+        body = re.sub(r"(\[[^\]]*\]|\([^)]*\)|\{[^}]*\})", " ", body)  # drop node labels
+        nodes = {t for t in re.findall(r"[A-Za-z_][\w]*", body)
+                 if t not in ("classDef", "class", "style", "linkStyle", "subgraph", "end", "click", "direction", "TD", "TB", "LR", "RL", "BT", "accent")}
+        if re.match(r"\s*(flowchart|graph)\s+(LR|RL)", first) and len(nodes) > 4:
+            warnings.append(f"diagram {i}: left-to-right flowchart with {len(nodes)} nodes; use TD so text stays readable on narrow screens")
+        if len(nodes) > 12:
+            warnings.append(f"diagram {i}: {len(nodes)} nodes; consider splitting (diagram.md §2.4)")
+    info["charts"] = p.canvases
+    info["diagrams"] = len(p.mermaids)
+    if p.svgs and p.svg_titles < p.svgs:
+        warnings.append(f"{p.svgs - p.svg_titles} of {p.svgs} <svg> without <title>")
+    need_caption = p.tables - p.chart_tables  # chart data tables sit under their figure title
+    if need_caption > 0 and p.captions < need_caption:
+        warnings.append(f"{need_caption - p.captions} of {need_caption} <table> without <caption>")
+    if p.tables and p.num_cells == 0:
+        warnings.append("tables have no td.num cells; numbers may not be right-aligned")
+    if p.dup_ids:
+        errors.append(f"duplicate ids: {sorted(set(p.dup_ids))}")
+    if "{{" in raw or "REPLACE" in raw or "lorem ipsum" in raw.lower():
+        errors.append("template placeholders left in the page")
+    if re.search(r"Caching makes repeat page loads", raw):
+        errors.append("template demo content still present")
+
+    body_text = "\n".join(" ".join(line.split()) for line in "".join(p.text_chunks).split("\n") if line.strip())
+    ko = p.lang.startswith("ko") or len(re.findall(r"[가-힣]", body_text)) > len(body_text) * 0.2
+    sentences = split_sentences(body_text)
+    if ko:
+        long = [s for s in sentences if len(s) > 80]
+        limit = "80 chars"
+    else:
+        long = [s for s in sentences if len(s.split()) > 30]
+        limit = "30 words"
+    info["sentences"] = len(sentences)
+    info["long_sentences"] = len(long)
+    if sentences and len(long) / len(sentences) > 0.15:
+        warnings.append(f"{len(long)}/{len(sentences)} sentences longer than {limit}; e.g. '{long[0][:90]}…'")
+    if ko:
+        hits = re.findall(r"에 있어서|를 통해서?|을 통해서?|되어[지질져]|하게 되었|에 대한 [^ ]+에 대한|(?:[가-힣]+의 ){3,}", body_text)
+        if hits:
+            warnings.append(f"Korean translationese / nominalization patterns: {sorted(set(hits))[:6]}")
+    if not p.lang:
+        warnings.append("<html lang> not set (controls fall back to English)")
+
+    words = len(body_text.split())
+    info["words"] = words
+    return {"file": path, "errors": errors, "warnings": warnings, "info": info}
+
+
+def score(path):
+    data = json.load(open(path, encoding="utf-8"))
+    purpose = data.get("purpose")
+    if purpose not in PURPOSES:
+        sys.exit(f"unknown purpose '{purpose}'; use one of {sorted(PURPOSES)}")
+    weights, threshold = PURPOSES[purpose]
+    scores = data.get("scores", {})
+    missing = [k for k in ITEMS if k not in scores]
+    if missing:
+        sys.exit(f"missing items {missing}; give a score or null (N/A) for every item A-L")
+
+    got = total = 0
+    lost = []
+    problems = []
+    for k in ITEMS:
+        entry = scores[k]
+        if entry is None:
+            continue
+        s = entry.get("score")
+        ev = (entry.get("evidence") or "").strip()
+        if s not in (0, 1, 2):
+            sys.exit(f"{k}: score must be 0, 1, or 2")
+        if not ev:
+            problems.append(f"{k}: no evidence, counted as 0")
+            s = 0
+        w = weights.get(k, 1)
+        got += s * w
+        total += 2 * w
+        if s < 2:
+            lost.append(((2 - s) * w, k, s, w, ev))
+    pct = round(100 * got / total, 1) if total else 0.0
+
+    gate_results = []
+    for k, need, label in GATES:
+        entry = scores.get(k)
+        s = 0 if entry is None or not (entry.get("evidence") or "").strip() else entry.get("score", 0)
+        gate_results.append((label, s >= need))
+    passed = pct >= threshold and all(ok for _, ok in gate_results)
+
+    lost.sort(key=lambda t: (-t[0], t[1]))
+    return {
+        "purpose": purpose,
+        "version": data.get("version"),
+        "score": pct,
+        "threshold": threshold,
+        "gates": {label: ok for label, ok in gate_results},
+        "pass": passed,
+        "fix_next": [
+            {"item": k, "name": NAMES[k], "score": s, "weight": w, "lost_points": lp, "evidence": ev}
+            for lp, k, s, w, ev in lost
+        ][:5],
+        "notes": problems,
+    }
+
+
+def main():
+    if len(sys.argv) != 3 or sys.argv[1] not in ("lint", "score"):
+        sys.exit(__doc__)
+    cmd, path = sys.argv[1], sys.argv[2]
+    result = lint(path) if cmd == "lint" else score(path)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if cmd == "lint" and result["errors"]:
+        sys.exit(1)
+    if cmd == "score" and not result["pass"]:
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

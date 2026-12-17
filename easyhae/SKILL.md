@@ -1,0 +1,198 @@
+---
+name: easyhae
+description: Turns gathered material (notes, docs, code, data, URLs, conversation) into a single themed HTML page (light/dark, Chart.js charts, Mermaid diagrams, sortable tables) that a person can understand quickly — conclusion first, right ordering, and the right form for each piece (prose, list, table, chart, diagram), with light interactivity. Use this skill whenever the user asks to make something easy to understand or digestible, e.g. "이해하기 쉽게 설명해줘", "쉽게 풀어서 설명해줘", "알기 쉽게 정리해줘", "한눈에 보이게 정리해줘", "비전공자도 알게 설명해줘", "초보자용으로 풀어줘", "explain this simply", "make this easy to understand", "ELI5", "make an explainer", or when they hand over a pile of material and want a clear explainer, overview, onboarding page, or visual summary of it — even if they don't mention HTML.
+---
+
+# easyhae — make it easy to understand
+
+Turn raw material into one HTML page that a specific reader can understand on the first read.
+
+The research behind every rule here lives in `references/`. This file is the workflow; read a reference when the step tells you to, not all of them up front.
+
+## Core idea
+
+A thing is easy to understand when the reader has to **hold little in mind at once** and **already has a hook to hang each new piece on**. Every decision below serves one of three moves:
+
+1. **Reduce load** — about 4 chunks per unit, remove anything that does not serve the message.
+2. **Give the hook first** — conclusion, big picture, and the familiar before the new and the detailed.
+3. **Match the form to the shape of the content** — sequence → numbered steps, hierarchy → tree, comparison → table, trend → chart, relationships → diagram.
+
+## Workflow
+
+### 1. Gather the material
+
+Collect everything the user pointed at: files, folders, URLs, code, pasted text, earlier conversation. Read it fully enough to explain it yourself. If you cannot explain the core in one sentence after reading, you have not understood it yet — keep reading or ask.
+
+If the material is missing something the explanation needs (a number, a step, a definition), note it as a gap. Do not invent it. Mark it in the page as unknown, or ask the user if it is central.
+
+### 2. Pin down reader, purpose, takeaway
+
+Write these four lines for yourself before designing anything:
+
+- **Reader**: who, and what they already know. Default when unstated: a smart outsider — intelligent, motivated, no domain jargon.
+- **Purpose**: what the reader should be able to *do or decide* after reading (decide / follow steps / understand a concept / compare options / see status / find their own case).
+- **Takeaway**: the whole page in one sentence. This becomes the page title.
+- **Language**: write the page in the user's language (Korean request → Korean page), even though this skill is written in English.
+
+Ask the user only if the reader or purpose is genuinely ambiguous and would change the page substantially. Otherwise pick sensible defaults and state them in your final message.
+
+### 3. Diagnose what makes this hard
+
+Look at the material from the reader's side and list the specific obstacles. Common ones:
+
+| Obstacle | Fix |
+|---|---|
+| Jargon and acronyms | Define at first use; glossary tooltip |
+| Many interacting parts | Big-picture diagram first, then one part at a time |
+| No prior schema | Analogy or concrete example before the abstract rule |
+| Missing causal links | State the "because / so" steps explicitly |
+| Buried conclusion | Move it to the top |
+| Too many numbers | Table or chart; add a comparison baseline |
+| Expert writing for experts | Add the steps the writer skipped (curse of knowledge) |
+
+See `references/principles.md` §1 for the full diagnosis table.
+
+### 4. Choose the order
+
+Pick the sequence by purpose. The default for almost everything is **conclusion → why it matters → structure → details**.
+
+| Purpose | Order |
+|---|---|
+| Get a decision | Conclusion & ask → options compared → evidence → risks → details |
+| Report status | One-line status → changes & issues → next actions → detailed numbers |
+| Teach a concept | Why you need it → big picture → concrete example → principle → exceptions |
+| Guide a task | Goal & result → prerequisites → numbered steps (one action each) → how to check → troubleshooting |
+| Persuade | Relatable situation → problem → solution → evidence → objections → call to action |
+| Incident report | Impact → current state → timeline → cause → prevention |
+| Compare | Criteria → comparison table → recommendation → per-criterion detail |
+
+Within the text: define a term right before its first use, keep one ordering logic per level (time *or* importance *or* structure), and put the known before the new. Details: `references/principles.md` §3.
+
+### 5. Choose the form for each chunk
+
+Break the content into chunks, then pick a form by the *shape* of each chunk:
+
+| Content shape | Form | Read |
+|---|---|---|
+| Argument, reasons, conditions | Short prose paragraphs | `references/text.md` |
+| Ordered steps | Numbered list | `references/text.md` |
+| Unordered items (3–7) | Bullet list | `references/text.md` |
+| Exact values, many attributes | Table | `references/table.md` |
+| Trend, ranking, distribution, share | Chart | `references/chart.md` |
+| Structure, flow, relationships, states | Diagram | `references/diagram.md` |
+| One headline number | KPI tile with a baseline ("+12% vs last month") | `references/chart.md` §2.12 |
+
+Read the reference file for each form you actually use. They contain the rules that make each form work (e.g. bar charts start at zero; tables put compared numbers in a column; diagrams label arrows with verbs).
+
+Not everything needs a visual. A linear A → B → C is a numbered list, not a diagram. Two numbers are a sentence, not a table. Use a visual when it removes work the reader would otherwise do in their head.
+
+### 6. Decide the interactivity
+
+The page must work **fully static**: the takeaway, the key numbers, and the main structure are visible without clicking or hovering, and survive printing or a screenshot. Most readers never hover or click.
+
+Then add interaction only where it serves a reader intent: find their own case (filter, search), check an exact value (tooltip), dig deeper (expand, drill-down), follow connections (hover-highlight), step through a process. If you cannot name the intent, leave the interaction out.
+
+Read `references/interactive.md` for per-form behaviors and anti-patterns.
+
+### 7. Build the HTML
+
+Start from `assets/template.html`. Copy it, keep everything in `<head>` and the final `<script>`, and replace the demo content inside `.page-body`. Set `<html lang>` to the page language so the controls are labeled in it.
+
+The template ships the visual system, so don't restyle it per page:
+
+- **Light/dark theme** with a toggle at the top right. It follows the OS by default and remembers the reader's choice.
+- **Colors**: Radix Colors slate/blue for the UI (text contrast 5.8–16:1 in both themes). Data colors `--c1…--c4` are Okabe-Ito/Tol hues tuned per theme so each stays ≥ 3:1 on its background.
+- **Three pinned libraries from jsDelivr**:
+  - Chart.js 4.6.3 for charts.
+  - Mermaid 13.0.0 for diagrams, loaded only when the page has one.
+  - simple-datatables 10.4.0 for table sort and search.
+
+  Text, tables, and the Mermaid source stay readable if a library fails to load (e.g. offline). Only the enhancements drop.
+
+| Need | Markup |
+|---|---|
+| Chart | `<figure>` with `.fig-title` (the conclusion), `<div class="chart-box"><canvas data-chart></canvas></div>`, a `<script type="application/json" class="chart-spec">` (schema below), and a `<details class="chart-data">` holding the same numbers as a table |
+| Diagram | `<figure>` with `<pre class="mermaid">` Mermaid source. Optional JSON attributes keyed by node id: `data-links` (→ `data-link`), `data-tips` (tooltips), `data-steps` (step numbers). Mark the key node with `classDef accent stroke-width:2px` + `class X accent` |
+| Sortable / searchable table | `<table class="data" data-sortable data-filter>` with a `<caption>` stating the conclusion; numeric `th`/`td` get `class="num"`; the key row gets `class="highlight"` |
+| Glossary tooltip | `<span class="term" tabindex="0" data-def="definition">term</span>` |
+| Linked highlight | Same `data-link="key"` on text spans, table rows, and (via `data-links`) diagram nodes |
+| Basic / expert toggle | Wrap expert-only content in `data-level="expert"` |
+| Step-through | `<figure class="stepper">` containing a Mermaid diagram with `data-steps` (or any elements with `data-step`), plus `.stepper-caption` with `<p data-step="n">` captions |
+| KPI tiles | `.kpis > .kpi` with `.k-label`, `.k-value`, `.k-delta.good` / `.k-delta.bad` |
+| Callouts | `.callout.example` / `.callout.analogy` / `.callout.warn`, each with `<span class="label">` |
+| Collapsible detail, TOC | `<details><summary>`; the TOC is automatic from `main h2[id]` |
+
+**Chart spec** (the template maps it to Chart.js with theme colors, direct value labels, and themed tooltips):
+
+```json
+{"type": "bar | line | doughnut", "labels": ["A", "B"],
+ "series": [{"name": "Revenue", "data": [12, 30], "color": "c1 | c2 | c3 | c4 | accent | muted (optional)"}],
+ "horizontal": false, "highlight": "B", "unit": "%", "stacked": false,
+ "yMin": 0, "yMax": 100, "threshold": {"value": 85, "label": "Target 85"}, "valueLabels": true}
+```
+
+- `highlight` takes a label (one-series bar) or a series name (line). It colors that one in the accent and the rest gray.
+- Bars always start at zero.
+- Line charts with several series get direct end labels instead of a legend.
+
+**Mermaid rules** (read `references/diagram.md` §5):
+- Use `flowchart TD` (top-down) when a diagram has more than ~4 nodes or long labels. Wide `LR` diagrams shrink their text on narrow screens.
+- Keep node ids simple (`A`, `cache`) so `data-links` / `data-steps` can reference them.
+- Put verbs on edges (`A -->|calls| B`).
+
+Rules for the build:
+
+- **Use only the template's libraries.** Don't add other external scripts, fonts, or styles; each one is another thing that can fail to load.
+- **Title is the takeaway sentence**, not a topic label. Same for chart and table titles: "Sales rebounded from Q3", not "Monthly sales".
+- **A TL;DR box at the top** with 2–4 lines: conclusion, why it matters, what to do.
+- **Headings are statements** a skimmer can read as the story.
+- **One accent per view.** Never encode meaning by color alone; add labels or shapes.
+- Save to `./easyhae-output/<slug>.html` in the current working directory unless the user named a path.
+- **Delivery.** Some viewers (file previews, remote IDE file links) serve HTML with a Content-Security-Policy that blocks inline styles and scripts. The page then looks completely unstyled: black diagram shapes, bare tables. If the user may open it through such a viewer, serve the folder over HTTP and give that URL. In bb, run `bb connect expose <port>` for remote viewers.
+
+### 8. Score and revise (max 3 rounds)
+
+Do not hand over a page you have not scored. Read `references/rubric.md` before the first scoring pass. It defines 12 items (A–L) scored 0/1/2, purpose weights, pass thresholds, and gates.
+
+Map the step-2 purpose to a rubric purpose: `decision`, `status`, `teach`, `howto`, `persuade`, `incident`, `compare`, or `reference`. Thresholds run from 75 (reference) to 85 (decision, teach, howto, incident, compare).
+
+**Each pass (v0, then up to v1–v3):**
+
+1. **Lint**: `python3 <skill-dir>/scripts/easyhae_eval.py lint <page.html>`. Fix any `errors` immediately; they are mechanical (missing TL;DR, duplicate ids, leftover template content).
+2. **Render check**: open the page in a browser if one is available (browser automation, Playwright, headless Chrome). Look at it at desktop width and at 390px, try the interactions, and check the console for errors. If no browser is available, run `node --check` on the extracted script and say so.
+3. **Score**: write a score file in a temp directory (format in rubric.md §6). Give every item a 0/1/2 score with **quoted evidence**, or `null` if it doesn't apply. Grade strictly. When torn between two scores, take the lower one. Your scores must not contradict the lint output.
+4. **Compute**: `python3 <skill-dir>/scripts/easyhae_eval.py score <scores.json>`. It prints the weighted score, the threshold, the gates, and `fix_next`, the items ranked by lost points.
+5. **Decide**:
+   - **Pass** (score ≥ threshold and all gates pass) → go to step 9.
+   - **Fail** and fewer than 3 revisions done → revise. Fix failed gates first, then the top `fix_next` items, **at most 3 items per round**. Make real changes (restructure, rewrite, redraw), not cosmetic ones. Then start a new pass and **re-score every item from scratch**, because a fix can break something else.
+   - **Fail after the 3rd revision** → stop. Ship the highest-scoring version and report what still keeps it below the threshold.
+
+Why the cap: after three rounds, further self-revision mostly churns. A remaining gap usually needs information or a decision from the user, not more editing.
+
+### 9. Report
+
+In the final message, give:
+
+- the file path as a clickable link, and an HTTP URL if you served it (see Delivery in step 7),
+- the reader and purpose you assumed (one line each),
+- the structure in one line (e.g. "TL;DR → architecture diagram → 4-step flow → comparison table → FAQ"),
+- **the score log**: score per version and pass/fail against the threshold, e.g. `v0 72 → v1 81 → v2 88 ✓ (teach, threshold 85)`, plus one line on what each revision fixed,
+- if it did not pass: the remaining weak items and what would fix them (often missing material),
+- gaps or assumptions in the material,
+- which render check you ran.
+
+Keep the message short. The page is the deliverable.
+
+## Reference files
+
+| File | Read when |
+|---|---|
+| `references/principles.md` | Always, for diagnosis, ordering frameworks, and the master checklist |
+| `references/text.md` | Writing any prose: sentences, paragraphs, examples, analogies, numbers |
+| `references/table.md` | Using a table: row/column orientation, column count and order, alignment |
+| `references/chart.md` | Using a chart: per-type rules, color, labels, chart selection |
+| `references/diagram.md` | Using a diagram: notation grammar, per-type rules, diagram selection |
+| `references/interactive.md` | Adding any interaction: principles, per-form behaviors, anti-patterns |
+| `references/rubric.md` | Step 8: scoring items, purpose weights and thresholds, gates, revision loop |
+| `scripts/easyhae_eval.py` | Step 8: `lint` (mechanical checks) and `score` (weighted score, pass/fail, fix list) |
+| `assets/template.html` | Step 7, as the starting point for every page |

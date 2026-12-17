@@ -1,0 +1,23 @@
+{
+  "skill_name": "easyhae",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "OAuth 2.0 authorization code flow를 이해하기 쉽게 설명해줘. 우리 팀 신입 프론트엔드 개발자가 읽을 거야. 토큰이 어디서 어디로 가는지가 제일 헷갈린다고 하더라.",
+      "expected_output": "Korean HTML page: takeaway title, TL;DR, sequence/flow diagram of browser-app-auth server-resource server, glossary tooltips for token terms, step-through of the flow, analogy with breaking point, no invented facts. Final message includes a rubric score log (v0 → … ≤ v3) with purpose threshold; at most 3 revision rounds.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "아래 분기 실적 데이터를 팀장님 보고용으로 한눈에 보이게 정리해줘.\n\n지점,목표(만원),실적(만원),전분기실적(만원)\n강남,12000,13400,11800\n홍대,9000,8100,8900\n판교,10000,10900,9200\n부산,7000,6200,6900\n대구,6000,6300,5700",
+      "expected_output": "Korean HTML decision/status page: conclusion title (e.g. which branches missed target), KPI tiles with baselines, sorted bar or bullet chart of attainment, table with identifier first and right-aligned numbers and units in header, highlight of misses, numbers match the input exactly. Final message includes a rubric score log (v0 → … ≤ v3) with purpose threshold; at most 3 revision rounds.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Explain how Git branching and merging works so my non-developer PM can understand why we get merge conflicts. Make it easy to understand.",
+      "expected_output": "English HTML page for a non-technical reader: takeaway title, analogy with stated mapping and limits, diagram of branches diverging and merging, step-through of how a conflict arises, minimal jargon with definitions, static state carries the message. Final message includes a rubric score log (v0 → … ≤ v3) with purpose threshold; at most 3 revision rounds.",
+      "files": []
+    }
+  ]
+}

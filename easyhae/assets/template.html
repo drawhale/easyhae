@@ -1,0 +1,647 @@
+<!doctype html>
+<!--
+  easyhae template. Copy this file, keep <head> styles/scripts and the final <script>, replace the demo content inside .page-body.
+  Set <html lang> to the page language ("ko" → Korean UI strings).
+  Libraries (pinned, loaded from jsDelivr; the page stays readable offline, only the enhancements drop):
+    Chart.js 4.6.3          charts        <canvas data-chart> + <script type="application/json" class="chart-spec">
+    Mermaid 13.0.0          diagrams      <pre class="mermaid" data-links data-tips data-steps>   (loaded only if present)
+    simple-datatables 10.4  tables        <table class="data" data-sortable [data-filter]>
+  Built-in behaviors:
+    .term[data-def]        glossary tooltip       [data-tip]  tooltip on any element
+    [data-link="key"]      linked highlight across text, diagram nodes, table rows
+    [data-level="expert"]  Basic / Expert toggle  .stepper   step-through (data-step on elements or via Mermaid data-steps)
+    main h2[id]            auto TOC               #theme-toggle  light/dark, remembered
+-->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caching makes repeat page loads about 10× faster</title>
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("easyhae-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/simple-datatables@10.4.0/dist/style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/simple-datatables@10.4.0/dist/umd/simple-datatables.js"></script>
+<style>
+  /* ===== Theme tokens: Radix Colors slate + blue (UI), Okabe-Ito / Tol hues tuned per theme (data) ===== */
+  :root, [data-theme="light"] {
+    --bg: #fcfcfd; --bg-soft: #f9f9fb; --bg-muted: #f0f0f3; --bg-hover: #e8e8ec;
+    --line: #e0e1e6; --line-strong: #b9bbc6;
+    --fg: #1c2024; --fg-soft: #60646c; --muted: #8b8d98;
+    --accent: #0d74ce; --accent-fill: #0090ff; --accent-soft: #e6f4fe; --accent-line: #5eb1ef;
+    --good: #218358; --bad: #ce2c31;
+    --c1: #0072B2; --c2: #D55E00; --c3: #009E73; --c4: #AA3377;
+    --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --bg: #111113; --bg-soft: #18191b; --bg-muted: #212225; --bg-hover: #272a2d;
+    --line: #2e3135; --line-strong: #5a6169;
+    --fg: #edeef0; --fg-soft: #b0b4ba; --muted: #696e77;
+    --accent: #70b8ff; --accent-fill: #0090ff; --accent-soft: #0d2847; --accent-line: #2870bd;
+    --good: #3dd68c; --bad: #ff9592;
+    --c1: #56B4E9; --c2: #E69F00; --c3: #009E73; --c4: #CC79A7;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+  :root {
+    --radius: 10px; --measure: 46rem;
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+    /* Mermaid 13 reads these directly, so diagrams follow the theme without re-rendering */
+    --mermaid-fontFamily: var(--font); --mermaid-fontSize: 15px;
+    --mermaid-background: var(--bg); --mermaid-mainBkg: var(--bg-soft); --mermaid-primaryColor: var(--bg-soft);
+    --mermaid-nodeBorder: var(--muted); --mermaid-primaryBorderColor: var(--muted); --mermaid-nodeTextColor: var(--fg);
+    --mermaid-strokeWidth: 1.5px; --mermaid-lineColor: var(--fg-soft); --mermaid-arrowheadColor: var(--fg-soft);
+    --mermaid-edgeLabelBackground: var(--bg); --mermaid-flowchartEdgeLabelBackground: var(--bg); --mermaid-flowchartEdgeLabelColor: var(--fg-soft);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--font); color: var(--fg); background: var(--bg); line-height: 1.75; font-size: 17px; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; transition: background-color .2s, color .2s; }
+  a { color: var(--accent); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; background: var(--bg-muted); padding: .1em .35em; border-radius: 5px; }
+
+  /* Theme toggle (top right) */
+  #theme-toggle { position: fixed; top: .9rem; right: .9rem; z-index: 40; display: inline-flex; align-items: center; justify-content: center; font: inherit; width: 2.5rem; height: 2.5rem; padding: 0; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--fg); cursor: pointer; box-shadow: var(--shadow); }
+  #theme-toggle .icon { font-size: 1.1rem; line-height: 1; }
+  /* Narrow screens: let the toggle scroll away with the header instead of covering body text. */
+  @media (max-width: 999px) { #theme-toggle { position: absolute; } }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 74rem; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; gap: 2.5rem; }
+  @media (min-width: 1000px) { .layout { grid-template-columns: 14rem minmax(0, 1fr); } }
+  .layout > div { min-width: 0; }
+
+  nav#toc { display: none; }
+  @media (min-width: 1000px) { nav#toc { display: block; position: sticky; top: 4rem; align-self: start; font-size: .88rem; } }
+  nav#toc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+  nav#toc a { display: block; padding: .35rem 0 .35rem .9rem; margin-left: -2px; border-left: 2px solid transparent; color: var(--fg-soft); text-decoration: none; line-height: 1.45; }
+  nav#toc a:hover { color: var(--fg); }
+  nav#toc a.current { color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+
+  header.page { max-width: var(--measure); }
+  h1 { font-size: 2.05rem; line-height: 1.3; margin: 0 0 .6rem; letter-spacing: -.02em; }
+  .subtitle { color: var(--fg-soft); margin: 0 0 1.4rem; }
+  .controls { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .tldr { background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--radius); padding: 1rem 1.25rem; margin: 0 0 2.5rem; }
+  .tldr > strong:first-child { display: block; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: .3rem; }
+  .tldr ul { margin: 0; padding-left: 1.2rem; }
+  .tldr li + li { margin-top: .2rem; }
+
+  main { min-width: 0; }
+  main > section { max-width: var(--measure); margin: 0 0 3.5rem; }
+  h2 { font-size: 1.45rem; line-height: 1.4; margin: 0 0 .8rem; letter-spacing: -.01em; scroll-margin-top: 4rem; }
+  h3 { font-size: 1.12rem; margin: 2rem 0 .6rem; }
+  p { margin: 0 0 1rem; }
+  .note { color: var(--fg-soft); font-size: .9rem; }
+  ul, ol { padding-left: 1.3rem; }
+  li + li { margin-top: .25rem; }
+
+  .callout { border: 1px solid var(--line); border-left: 4px solid var(--accent-fill); background: var(--bg-soft); padding: .85rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; margin: 1.25rem 0; }
+  .callout.example { border-left-color: var(--c3); }
+  .callout.analogy { border-left-color: var(--c4); }
+  .callout.warn { border-left-color: var(--c2); }
+  .callout .label { font-weight: 700; font-size: .82rem; display: block; margin-bottom: .2rem; color: var(--fg-soft); }
+
+  ol.steps { counter-reset: s; list-style: none; padding: 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding-left: 2.6rem; margin-bottom: .8rem; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: .15rem; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--accent-fill); color: #fff; font-weight: 700; font-size: .9rem; display: grid; place-items: center; }
+
+  details { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: .65rem 1rem; margin: 1rem 0; background: var(--bg); }
+  details > summary { cursor: pointer; font-weight: 600; }
+  details[open] > summary { margin-bottom: .6rem; }
+
+  button { font: inherit; }
+  .controls button, .stepper-controls button { font-size: .85rem; padding: .35rem .85rem; min-height: 2.4rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--fg); cursor: pointer; }
+  .controls button:hover, .stepper-controls button:hover:not(:disabled) { background: var(--bg-hover); }
+  .controls button[aria-pressed="true"], .stepper-controls button[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  :focus-visible { outline: 3px solid var(--accent-fill); outline-offset: 2px; }
+
+  /* KPI tiles */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 1rem 0 2rem; }
+  .kpi { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 1rem 1.1rem; background: var(--bg-soft); }
+  .kpi .k-label { font-size: .85rem; color: var(--fg-soft); }
+  .kpi .k-value { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; letter-spacing: -.02em; }
+  .kpi .k-delta { font-size: .85rem; font-weight: 600; }
+  .kpi .k-delta.good { color: var(--good); } .kpi .k-delta.bad { color: var(--bad); }
+
+  /* Glossary + tooltip */
+  .term { border-bottom: 1.5px dotted var(--accent); cursor: help; }
+  #tip { position: fixed; z-index: 60; max-width: 20rem; padding: .5rem .75rem; border-radius: 8px; background: var(--fg); color: var(--bg); font-size: .85rem; line-height: 1.5; pointer-events: none; opacity: 0; transition: opacity .08s; box-shadow: var(--shadow); }
+  #tip.show { opacity: 1; }
+
+  body:not(.level-expert) [data-level="expert"] { display: none; }
+  [data-level="expert"] { border-left: 3px dashed var(--line-strong); padding-left: .9rem; }
+
+  /* Linked highlight */
+  span[data-link], li[data-link], p[data-link] { cursor: pointer; border-radius: 4px; padding: 0 .1em; box-shadow: inset 0 -2px 0 var(--accent-line); transition: background-color .15s, opacity .15s; }
+  span.is-linked, li.is-linked, p.is-linked { background: var(--accent-soft); }
+  .is-dimmed { opacity: .3; transition: opacity .15s; }
+  table.data tr.is-linked td { background: var(--accent-soft); }
+
+  /* ===== Tables (static style + simple-datatables overrides) ===== */
+  .table-wrap { margin: .75rem 0 1.75rem; }
+  figure .fig-title { font-weight: 700; margin-bottom: .3rem; }
+  table.data { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .94rem; font-variant-numeric: tabular-nums; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; background: var(--bg); }
+  table.data caption { caption-side: top; text-align: left; font-weight: 700; padding: 0 0 .5rem; color: var(--fg); }
+  table.data th, table.data td { padding: .62rem .85rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  table.data thead th { background: var(--bg-muted); color: var(--fg); font-weight: 700; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+  table.data tbody tr:last-child td { border-bottom: 0; }
+  /* Tables don't clip cell backgrounds to their border-radius, so round the corner cells too. */
+  table.data thead tr:first-child > :first-child { border-top-left-radius: calc(var(--radius) - 1px); }
+  table.data thead tr:first-child > :last-child { border-top-right-radius: calc(var(--radius) - 1px); }
+  :is(table.data:not(:has(tfoot)) tbody:last-of-type, table.data tfoot) > tr:last-child > :first-child { border-bottom-left-radius: calc(var(--radius) - 1px); }
+  :is(table.data:not(:has(tfoot)) tbody:last-of-type, table.data tfoot) > tr:last-child > :last-child { border-bottom-right-radius: calc(var(--radius) - 1px); }
+  table.data tbody tr:hover td { background: var(--bg-hover); }
+  table.data tfoot td { border-top: 1px solid var(--line-strong); border-bottom: 0; font-weight: 700; background: var(--bg-soft); }
+  table.data .num { text-align: right; }
+  table.data tr.highlight td { font-weight: 700; background: var(--accent-soft); }
+  table.data tr.highlight td:first-child { box-shadow: inset 3px 0 0 var(--accent-fill); }
+  .datatable-wrapper .datatable-top { padding: 0 0 .6rem; }
+  .datatable-wrapper .datatable-bottom { padding: .6rem 0 0; }
+  .datatable-wrapper .datatable-container { border: 0; overflow-x: auto; }
+  .datatable-wrapper .datatable-search { float: none; display: flex; align-items: center; gap: .5rem; font-size: .9rem; color: var(--fg-soft); }
+  .datatable-wrapper .datatable-top::after, .datatable-wrapper .datatable-bottom::after { content: none; }
+  .datatable-wrapper .datatable-input { font: inherit; font-size: .9rem; padding: .45rem .75rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--fg); min-width: 14rem; }
+  .datatable-wrapper .datatable-info { color: var(--fg-soft); font-size: .85rem; margin: 0; }
+  .datatable-wrapper .datatable-sorter { color: inherit; font-weight: 700; padding-right: 1.1rem; }
+  .datatable-wrapper .datatable-sorter::before { border-top-color: var(--fg-soft); }
+  .datatable-wrapper .datatable-sorter::after { border-bottom-color: var(--fg-soft); }
+  .datatable-wrapper .datatable-ascending .datatable-sorter::after { border-bottom-color: var(--accent); opacity: 1; }
+  .datatable-wrapper .datatable-descending .datatable-sorter::before { border-top-color: var(--accent); opacity: 1; }
+  .datatable-wrapper .datatable-pagination a, .datatable-wrapper .datatable-pagination button { color: var(--fg); }
+  .datatable-wrapper .datatable-pagination .datatable-active a, .datatable-wrapper .datatable-pagination .datatable-active button { background: var(--accent-soft); color: var(--accent); }
+  .datatable-wrapper table.data th.num .datatable-sorter { text-align: right; width: 100%; }
+
+  /* ===== Figures: charts + diagrams ===== */
+  figure { margin: 1.5rem 0 2.25rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+  figure .fig-sub { color: var(--fg-soft); font-size: .85rem; margin-bottom: .8rem; }
+  figcaption { color: var(--fg-soft); font-size: .85rem; margin-top: .6rem; }
+  .chart-box { position: relative; height: 260px; }
+  .chart-box.h-sm { height: 170px; } .chart-box.h-lg { height: 380px; }
+  figure .chart-data { margin-top: .8rem; font-size: .9rem; }
+  figure.chart-fallback .chart-box { display: none; }
+  pre.mermaid { margin: 0; padding: 0; background: none; border: 0; text-align: center; font-family: var(--font); overflow-x: auto; }
+  pre.mermaid:not([data-processed="true"]) { text-align: left; font-family: ui-monospace, Menlo, monospace; font-size: .8rem; color: var(--fg-soft); background: var(--bg-muted); padding: .75rem; border-radius: 8px; white-space: pre-wrap; }
+  pre.mermaid svg { max-width: 100%; height: auto; }
+  pre.mermaid g.node { cursor: pointer; transition: opacity .15s; }
+  pre.mermaid g.edge, pre.mermaid g.edgeLabel { transition: opacity .15s; }
+  pre.mermaid g.node.accent rect, pre.mermaid g.node.accent polygon, pre.mermaid g.node.accent circle, pre.mermaid g.node.accent path { stroke: var(--accent-fill); stroke-width: 2.5px; fill: var(--accent-soft); }
+  pre.mermaid g.node.accent text { font-weight: 700; }
+  pre.mermaid .nb-off { opacity: .18; }
+  pre.mermaid g.node.nb-on rect, pre.mermaid g.node.nb-on polygon, pre.mermaid g.node.nb-on circle, pre.mermaid g.node.is-linked rect, pre.mermaid g.node.is-linked polygon { stroke: var(--accent-fill); stroke-width: 2.5px; }
+  pre.mermaid g.edge.nb-on path:not(.marker) { stroke: var(--accent-fill); stroke-width: 2.5px; }
+  pre.mermaid g.edge.nb-on path.marker { fill: var(--accent-fill); }
+
+  /* Stepper */
+  .stepper-controls { display: flex; align-items: center; gap: .5rem; margin: .9rem 0 .6rem; flex-wrap: wrap; }
+  .stepper-pos { font-size: .85rem; color: var(--fg-soft); min-width: 3.5rem; text-align: center; }
+  .stepper [data-step] { transition: opacity .25s; }
+  .stepper .step-off { opacity: .3; }
+  .stepper g.node.step-current rect, .stepper g.node.step-current polygon, .stepper g.node.step-current circle { stroke: var(--accent-fill); stroke-width: 3px; }
+  .stepper-caption p { display: none; margin: 0; padding: .75rem 1rem; background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius); }
+  .stepper-caption p.on { display: block; }
+  .stepper.show-all .stepper-caption p { display: block; margin-bottom: .5rem; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  @media print {
+    :root, [data-theme] { --bg: #fff; --bg-soft: #fff; --bg-muted: #f0f0f3; --fg: #000; --fg-soft: #333; }
+    #theme-toggle, nav#toc, .controls, .stepper-controls, #tip, .datatable-top, .datatable-bottom { display: none !important; }
+    body:not(.level-expert) [data-level="expert"] { display: block; }
+    .stepper .step-off { opacity: 1; }
+    .stepper-caption p { display: block; }
+    .layout { display: block; padding-top: 0; }
+    figure, table.data, .kpi { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<button id="theme-toggle" type="button" aria-label="Toggle light/dark theme"><span class="icon" aria-hidden="true">◐</span></button>
+<div class="layout">
+  <nav id="toc" aria-label="Contents"></nav>
+  <div class="page-body">
+    <!-- ===== HEADER: title = the takeaway sentence ===== -->
+    <header class="page">
+      <h1>Caching makes repeat page loads about 10× faster</h1>
+      <p class="subtitle">How the shop's product page loads · for the new operations team · data: Dec 2026 load tests</p>
+      <div class="controls" id="controls"></div>
+      <div class="tldr">
+        <strong>TL;DR</strong>
+        <ul>
+          <li>A <span class="term" tabindex="0" data-def="A nearby copy of data kept so it doesn't have to be fetched again from the original source.">cache</span> answers repeat requests in 40 ms instead of 420 ms.</li>
+          <li>It helps only when the same data is requested again, which is 85% of product-page traffic.</li>
+          <li>Action: keep the cache on during the sale; clear it after price changes.</li>
+        </ul>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <h2 id="numbers">Repeat loads dropped from 420 ms to 40 ms</h2>
+        <div class="kpis">
+          <div class="kpi"><div class="k-label">Load time with cache</div><div class="k-value">40 ms</div><div class="k-delta good">▼ 90% vs no cache</div></div>
+          <div class="kpi"><div class="k-label">Requests served by cache</div><div class="k-value">85%</div><div class="k-delta good">▲ 12%p vs last month</div></div>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="how">A request checks the cache before going to the server</h2>
+        <p>The browser first asks the <span data-link="cache" tabindex="0">cache</span>. If the cache has a copy, it answers at once. If not, the request goes on to the <span data-link="server" tabindex="0">server</span>, which reads the database and stores a copy in the cache.</p>
+        <figure>
+          <div class="fig-title">Most requests stop at the cache</div>
+          <div class="fig-sub">Hover a box to highlight its connections</div>
+          <pre class="mermaid" data-links='{"B":"cache","C":"server"}' data-tips='{"B":"Answers 85% of requests in ~40 ms","C":"Handles the 15% the cache misses, ~420 ms"}'>
+flowchart LR
+  A[Browser] -->|asks| B[Cache]
+  B -->|if missing| C[Server]
+  C -->|reads| D[(Database)]
+  classDef accent stroke-width:2px
+  class B accent
+</pre>
+        </figure>
+        <div data-level="expert">
+          <h3>Expert detail: invalidation</h3>
+          <p>Entries expire after 300 s (TTL). Price updates publish an invalidation event that deletes the product's key immediately.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="speed">The cache is ten times faster than the server path</h2>
+        <figure>
+          <div class="fig-title">Median load time (ms, lower is better)</div>
+          <div class="fig-sub">Load test, 10,000 requests, Dec 2026</div>
+          <div class="chart-box h-sm"><canvas data-chart aria-label="Cache 40 ms versus server 420 ms" role="img"></canvas></div>
+          <script type="application/json" class="chart-spec">
+            {"type": "bar", "horizontal": true, "labels": ["Cache", "Server"],
+             "series": [{"name": "Median load", "data": [40, 420]}],
+             "highlight": "Cache", "unit": " ms"}
+          </script>
+          <details class="chart-data"><summary>Data table</summary>
+            <table class="data"><thead><tr><th>Path</th><th class="num">Median (ms)</th></tr></thead>
+              <tbody><tr><td>Cache</td><td class="num">40</td></tr><tr><td>Server</td><td class="num">420</td></tr></tbody></table>
+          </details>
+        </figure>
+      </section>
+
+      <section>
+        <h2 id="pages">Product pages benefit most; checkout barely uses the cache</h2>
+        <div class="table-wrap">
+          <table class="data" data-sortable data-filter>
+            <caption>Cache hit rate by page type</caption>
+            <thead><tr><th>Page</th><th class="num">Hit rate (%)</th><th class="num">Median load (ms)</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr class="highlight" data-link="cache"><td>Product</td><td class="num">85</td><td class="num">40</td><td>Same items viewed repeatedly</td></tr>
+              <tr><td>Category</td><td class="num">72</td><td class="num">95</td><td></td></tr>
+              <tr><td>Search</td><td class="num">31</td><td class="num">260</td><td>Queries vary widely</td></tr>
+              <tr data-link="server"><td>Checkout</td><td class="num">2</td><td class="num">410</td><td>Personal data, not cached</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="steps">A price change reaches customers in three steps</h2>
+        <figure class="stepper">
+          <pre class="mermaid" data-steps='{"A":1,"B":2,"C":3}'>
+flowchart LR
+  A[1. Update price] --> B[2. Clear cache key] --> C[3. Refill on next visit]
+</pre>
+          <div class="stepper-caption">
+            <p data-step="1">An admin saves the new price in the database.</p>
+            <p data-step="2">The system deletes the old copy from the cache so nobody sees the stale price.</p>
+            <p data-step="3">The next visitor's request misses the cache, gets the new price, and the cache stores it again.</p>
+          </div>
+        </figure>
+      </section>
+
+      <section>
+        <h2 id="faq">Common questions</h2>
+        <details><summary>Can customers see an old price? Only for a moment after a failed clear.</summary>
+          <p>If step 2 fails, the old price stays until the 300 s expiry. The admin screen shows a warning when this happens.</p>
+        </details>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+  "use strict";
+  var ko = (document.documentElement.lang || "").toLowerCase().indexOf("ko") === 0;
+  var T = ko
+    ? { basic: "기본 설명", expert: "자세히", search: "표에서 찾기", prev: "이전", next: "다음", all: "전체 보기", toc: "목차", light: "라이트", dark: "다크", noRows: "찾는 행이 없습니다", info: "{rows}개 행", chartOff: "차트를 불러오지 못해 데이터 표로 보여 줍니다." }
+    : { basic: "Basic", expert: "Expert", search: "Search table", prev: "Previous", next: "Next", all: "Show all", toc: "Contents", light: "Light", dark: "Dark", noRows: "No matching rows", info: "{rows} rows", chartOff: "Chart library unavailable; showing the data table instead." };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var css = function (name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); };
+  var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Theme toggle ---------- */
+  var themeBtn = document.getElementById("theme-toggle");
+  function paintThemeButton() {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    themeBtn.querySelector(".icon").textContent = dark ? "☀" : "☾";
+    themeBtn.setAttribute("aria-label", dark ? T.light : T.dark);
+    themeBtn.title = dark ? T.light : T.dark;
+  }
+  themeBtn.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("easyhae-theme", next); } catch (e) {}
+    paintThemeButton();
+    document.dispatchEvent(new CustomEvent("easyhae:theme", { detail: next }));
+  });
+  paintThemeButton();
+
+  /* ---------- Tooltip ---------- */
+  var tip = document.getElementById("tip"), tipOwner = null;
+  function showTip(el) {
+    var text = el.getAttribute("data-def") || el.getAttribute("data-tip");
+    if (!text) return;
+    tipOwner = el; tip.textContent = text; tip.classList.add("show");
+    var r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = Math.min(Math.max(8, r.left + r.width / 2 - tw / 2), window.innerWidth - tw - 8);
+    var top = r.top - th - 8; if (top < 8) top = r.bottom + 8;
+    tip.style.left = left + "px"; tip.style.top = top + "px";
+  }
+  function hideTip() { tip.classList.remove("show"); tipOwner = null; }
+  function tipTarget(e) { return e.target.closest && e.target.closest("[data-def],[data-tip]"); }
+  document.addEventListener("mouseover", function (e) { var t = tipTarget(e); if (t) showTip(t); });
+  document.addEventListener("mouseout", function (e) { var t = tipTarget(e); if (t && !t.contains(e.relatedTarget)) hideTip(); });
+  document.addEventListener("focusin", function (e) { var t = tipTarget(e); if (t) showTip(t); });
+  document.addEventListener("focusout", hideTip);
+  document.addEventListener("click", function (e) { var t = tipTarget(e); if (t) showTip(t); else hideTip(); });
+  window.addEventListener("scroll", function () { if (tipOwner) showTip(tipOwner); }, { passive: true });
+
+  /* ---------- Linked highlight ---------- */
+  var pinned = null;
+  function applyLink(key) {
+    $$("[data-link]").forEach(function (el) {
+      var on = key && el.getAttribute("data-link") === key;
+      el.classList.toggle("is-linked", !!on);
+      el.classList.toggle("is-dimmed", !!key && !on);
+    });
+  }
+  function linkTarget(e) { return e.target.closest && e.target.closest("[data-link]"); }
+  document.addEventListener("mouseover", function (e) { var t = linkTarget(e); if (t && !pinned) applyLink(t.getAttribute("data-link")); });
+  document.addEventListener("mouseout", function (e) { var t = linkTarget(e); if (t && !t.contains(e.relatedTarget) && !pinned) applyLink(null); });
+  document.addEventListener("focusin", function (e) { var t = linkTarget(e); if (t && !pinned) applyLink(t.getAttribute("data-link")); });
+  document.addEventListener("focusout", function () { if (!pinned) applyLink(null); });
+  document.addEventListener("click", function (e) {
+    var t = linkTarget(e);
+    if (t) { var k = t.getAttribute("data-link"); pinned = pinned === k ? null : k; applyLink(pinned || k); }
+    else if (pinned) { pinned = null; applyLink(null); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { pinned = null; applyLink(null); hideTip(); }
+    var t = linkTarget(e);
+    if (t && (e.key === "Enter" || e.key === " ") && t.tagName !== "BUTTON" && t.tagName !== "INPUT") { e.preventDefault(); t.click(); }
+  });
+
+  /* ---------- Level toggle ---------- */
+  var controls = document.getElementById("controls");
+  if ($$('[data-level="expert"]').length && controls) {
+    var bBasic = document.createElement("button"), bExpert = document.createElement("button");
+    bBasic.type = bExpert.type = "button"; bBasic.textContent = T.basic; bExpert.textContent = T.expert;
+    var setLevel = function (expert) {
+      document.body.classList.toggle("level-expert", expert);
+      bBasic.setAttribute("aria-pressed", String(!expert)); bExpert.setAttribute("aria-pressed", String(expert));
+    };
+    bBasic.onclick = function () { setLevel(false); }; bExpert.onclick = function () { setLevel(true); };
+    controls.appendChild(bBasic); controls.appendChild(bExpert); setLevel(false);
+  }
+
+  /* ---------- Stepper (works on plain elements and on Mermaid nodes after render) ---------- */
+  $$(".stepper").forEach(function (box) {
+    var cur = 1, all = false;
+    var bar = document.createElement("div"); bar.className = "stepper-controls";
+    var prev = document.createElement("button"), next = document.createElement("button"), allBtn = document.createElement("button"), pos = document.createElement("span");
+    prev.type = next.type = allBtn.type = "button";
+    prev.textContent = "← " + T.prev; next.textContent = T.next + " →"; allBtn.textContent = T.all; pos.className = "stepper-pos"; pos.setAttribute("aria-live", "polite");
+    [prev, pos, next, allBtn].forEach(function (el) { bar.appendChild(el); });
+    var cap = box.querySelector(".stepper-caption"); box.insertBefore(bar, cap || null);
+    function render() {
+      var items = $$("[data-step]", box);
+      var max = items.reduce(function (m, el) { return Math.max(m, +el.getAttribute("data-step") || 0); }, 0) || 1;
+      if (cur > max) cur = max;
+      items.forEach(function (el) {
+        var s = +el.getAttribute("data-step");
+        if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains("stepper-caption")) { el.classList.toggle("on", all || s === cur); return; }
+        el.classList.toggle("step-off", !all && s > cur);
+        el.classList.toggle("step-current", !all && s === cur);
+      });
+      box.classList.toggle("show-all", all);
+      pos.textContent = (all ? max : cur) + " / " + max;
+      prev.disabled = all || cur === 1; next.disabled = all || cur === max;
+      allBtn.setAttribute("aria-pressed", String(all));
+      box._max = max;
+    }
+    prev.onclick = function () { if (cur > 1) { cur--; render(); } };
+    next.onclick = function () { if (cur < (box._max || 1)) { cur++; render(); } };
+    allBtn.onclick = function () { all = !all; render(); };
+    box._stepRender = render;
+    render();
+  });
+  document.addEventListener("easyhae:rendered", function () { $$(".stepper").forEach(function (b) { if (b._stepRender) b._stepRender(); }); });
+
+  /* ---------- Tables: simple-datatables ---------- */
+  function initTables() {
+    if (!window.simpleDatatables) return;
+    $$("table.data[data-sortable], table.data[data-filter]").forEach(function (table) {
+      var rows = table.tBodies[0] ? table.tBodies[0].rows.length : 0;
+      var numCols = $$("thead th", table).map(function (th, i) { return th.classList.contains("num") ? i : -1; }).filter(function (i) { return i >= 0; });
+      try {
+        new window.simpleDatatables.DataTable(table, {
+          searchable: table.hasAttribute("data-filter"),
+          sortable: table.hasAttribute("data-sortable"),
+          paging: rows > 20, perPage: 20, perPageSelect: false, fixedHeight: false,
+          columns: numCols.length ? [{ select: numCols, type: "number" }] : [],
+          labels: { placeholder: T.search, searchTitle: T.search, noRows: T.noRows, noResults: T.noRows, info: T.info }
+        });
+      } catch (e) { /* table stays as static, styled HTML */ }
+    });
+  }
+
+  /* ---------- Charts: Chart.js from a small spec ---------- */
+  var charts = [];
+  function palette() { return [css("--c1"), css("--c2"), css("--c3"), css("--c4")]; }
+  function colorOf(name, i) {
+    var map = { accent: css("--accent-fill"), muted: css("--muted"), c1: css("--c1"), c2: css("--c2"), c3: css("--c3"), c4: css("--c4") };
+    return map[name] || name || palette()[i % 4];
+  }
+  var directLabels = {
+    id: "easyhaeLabels",
+    afterDatasetsDraw: function (chart) {
+      var spec = chart.$spec, ctx = chart.ctx; if (!spec) return;
+      ctx.save(); ctx.font = "600 12px " + css("--font"); ctx.fillStyle = css("--fg");
+      chart.data.datasets.forEach(function (ds, di) {
+        var meta = chart.getDatasetMeta(di); if (meta.hidden) return;
+        if (spec.type === "bar" && spec.valueLabels !== false) {
+          meta.data.forEach(function (el, i) {
+            var v = ds.data[i]; if (v == null) return;
+            var txt = v.toLocaleString() + (spec.unit || "");
+            if (spec.horizontal) { ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(txt, el.x + 6, el.y); }
+            else { ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(txt, el.x, el.y - 4); }
+          });
+        }
+        if (spec.type === "line" && chart.data.datasets.length === 1 && spec.valueLabels !== false) {
+          ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+          meta.data.forEach(function (el, i) { var v = ds.data[i]; if (v != null) ctx.fillText(v.toLocaleString() + (spec.unit || ""), el.x, el.y - 9); });
+        }
+        if (spec.type === "line" && chart.data.datasets.length > 1) {
+          var last = meta.data[meta.data.length - 1]; if (!last) return;
+          ctx.fillStyle = ds.borderColor; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          ctx.fillText(ds.label, last.x + 8, last.y);
+        }
+      });
+      if (spec.threshold) {
+        var sc = spec.horizontal ? chart.scales.x : chart.scales.y, a = chart.chartArea, p = sc.getPixelForValue(spec.threshold.value);
+        ctx.strokeStyle = css("--fg-soft"); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.beginPath();
+        if (spec.horizontal) { ctx.moveTo(p, a.top); ctx.lineTo(p, a.bottom); } else { ctx.moveTo(a.left, p); ctx.lineTo(a.right, p); }
+        ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = css("--fg-soft"); ctx.font = "12px " + css("--font");
+        if (spec.horizontal) { ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(spec.threshold.label || "", p + 4, a.top); }
+        else { ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText(spec.threshold.label || "", a.left + 4, p - 4); }
+      }
+      ctx.restore();
+    }
+  };
+  function buildChart(fig) {
+    var canvas = fig.querySelector("canvas[data-chart]"), specEl = fig.querySelector("script.chart-spec");
+    if (!canvas || !specEl) return;
+    var spec; try { spec = JSON.parse(specEl.textContent); } catch (e) { return; }
+    var fg = css("--fg"), soft = css("--fg-soft"), line = css("--line"), muted = css("--muted"), accent = css("--accent-fill");
+    var single = spec.series.length === 1;
+    var datasets = spec.series.map(function (s, i) {
+      var base = colorOf(s.color, i), colors = base;
+      if (spec.type === "bar" && single && spec.highlight != null) {
+        colors = spec.labels.map(function (l, j) { return (l === spec.highlight || j === spec.highlight) ? accent : muted; });
+      }
+      var ds = { label: s.name, data: s.data, backgroundColor: colors, borderColor: colors, borderWidth: spec.type === "line" ? 2.5 : 0, borderRadius: spec.type === "bar" ? 4 : 0, pointRadius: spec.type === "line" ? 4 : 0, pointHoverRadius: 7, tension: 0 };
+      if (spec.type === "line" && spec.highlight != null && s.name !== spec.highlight && !single) { ds.borderColor = ds.backgroundColor = muted; ds.borderWidth = 1.8; }
+      if (spec.type === "doughnut") { ds.backgroundColor = spec.labels.map(function (_, j) { return palette()[j % 4]; }); ds.borderColor = css("--bg"); ds.borderWidth = 2; }
+      return ds;
+    });
+    var scales = {};
+    if (spec.type !== "doughnut") {
+      var valueAxis = { beginAtZero: spec.type === "bar" || spec.yMin === 0, min: spec.yMin, max: spec.yMax, grid: { color: line }, border: { display: false }, ticks: { color: soft, callback: function (v) { return v.toLocaleString() + (spec.unit || ""); } } };
+      var catAxis = { grid: { display: false }, border: { color: css("--line-strong") }, ticks: { color: fg, font: { size: 13 } } };
+      if (spec.horizontal) { scales.x = valueAxis; scales.y = catAxis; } else { scales.y = valueAxis; scales.x = catAxis; }
+      if (spec.stacked) { scales.x.stacked = true; scales.y.stacked = true; }
+    }
+    var chart = new window.Chart(canvas, {
+      type: spec.type, plugins: [directLabels],
+      data: { labels: spec.labels, datasets: datasets },
+      options: {
+        indexAxis: spec.horizontal ? "y" : "x", responsive: true, maintainAspectRatio: false,
+        animation: reduceMotion ? false : { duration: 500 },
+        layout: { padding: { right: spec.type === "line" ? 80 : (spec.horizontal ? 60 : 8), top: 18 } },
+        interaction: { mode: spec.type === "line" ? "index" : "nearest", intersect: spec.type !== "line" },
+        plugins: {
+          legend: { display: spec.type === "doughnut" || (spec.type === "bar" && !single), labels: { color: fg, usePointStyle: true } },
+          tooltip: { backgroundColor: fg, titleColor: css("--bg"), bodyColor: css("--bg"), padding: 10, cornerRadius: 8,
+            callbacks: { label: function (c) { var v = c.parsed && typeof c.parsed === "object" ? (spec.horizontal ? c.parsed.x : c.parsed.y) : c.parsed; return " " + c.dataset.label + ": " + (v != null ? v.toLocaleString() : "") + (spec.unit || ""); } } }
+        },
+        scales: scales
+      }
+    });
+    chart.$spec = spec; charts.push(chart);
+  }
+  function chartFigures() { return $$("figure").filter(function (f) { return f.querySelector("canvas[data-chart]"); }); }
+  function initCharts() {
+    var figs = chartFigures(); if (!figs.length) return;
+    if (!window.Chart) {
+      figs.forEach(function (f) { f.classList.add("chart-fallback"); var d = f.querySelector("details.chart-data"); if (d) d.open = true; var n = document.createElement("p"); n.className = "note"; n.textContent = T.chartOff; f.insertBefore(n, d || null); });
+      return;
+    }
+    window.Chart.defaults.font.family = css("--font");
+    figs.forEach(buildChart);
+  }
+  document.addEventListener("easyhae:theme", function () {
+    charts.forEach(function (c) { c.destroy(); }); charts = [];
+    if (window.Chart) chartFigures().forEach(buildChart);
+  });
+
+  /* ---------- Diagrams: Mermaid (loaded only if the page has one) ---------- */
+  function parseAttr(el, name) { try { return JSON.parse(el.getAttribute(name) || "{}"); } catch (e) { return {}; } }
+  function decorateMermaid(pre) {
+    var svg = pre.querySelector("svg"); if (!svg) return;
+    var links = parseAttr(pre, "data-links"), tips = parseAttr(pre, "data-tips"), steps = parseAttr(pre, "data-steps");
+    var nodes = $$("g.node", svg), edges = $$("g.edge", svg), labels = $$("g.edgeLabel", svg);
+    var ends = {};
+    edges.forEach(function (e) { var m = /^e:(.+)>(.+)$/.exec(e.getAttribute("data-ast") || ""); if (m) ends[e.getAttribute("data-id")] = [m[1], m[2]]; });
+    nodes.forEach(function (n) {
+      var id = n.getAttribute("data-id"); if (!id) return;
+      n.setAttribute("tabindex", "0");
+      if (links[id]) n.setAttribute("data-link", links[id]);
+      if (tips[id]) n.setAttribute("data-tip", tips[id]);
+      if (steps[id] != null) n.setAttribute("data-step", steps[id]);
+    });
+    edges.concat(labels).forEach(function (e) {
+      var ab = ends[e.getAttribute("data-id")]; if (!ab) return;
+      if (steps[ab[0]] != null || steps[ab[1]] != null) e.setAttribute("data-step", Math.max(steps[ab[0]] || 0, steps[ab[1]] || 0));
+    });
+    function neighbors(id) {
+      var on = {}; on["n:" + id] = true;
+      Object.keys(ends).forEach(function (k) { var ab = ends[k]; if (ab[0] === id || ab[1] === id) { on["e:" + k] = true; on["n:" + ab[0]] = true; on["n:" + ab[1]] = true; } });
+      return on;
+    }
+    function highlight(id) {
+      var on = id ? neighbors(id) : null;
+      nodes.forEach(function (n) { var k = "n:" + n.getAttribute("data-id"); n.classList.toggle("nb-on", !!on && !!on[k]); n.classList.toggle("nb-off", !!on && !on[k]); });
+      edges.concat(labels).forEach(function (e) { var k = "e:" + e.getAttribute("data-id"); e.classList.toggle("nb-on", !!on && !!on[k]); e.classList.toggle("nb-off", !!on && !on[k]); });
+    }
+    if (!pre.closest(".stepper")) {
+      svg.addEventListener("mouseover", function (e) { var n = e.target.closest("g.node"); if (n) highlight(n.getAttribute("data-id")); });
+      svg.addEventListener("mouseleave", function () { highlight(null); });
+      svg.addEventListener("focusin", function (e) { var n = e.target.closest("g.node"); if (n) highlight(n.getAttribute("data-id")); });
+      svg.addEventListener("focusout", function () { highlight(null); });
+    }
+  }
+  function initMermaid() {
+    var pres = $$("pre.mermaid"); if (!pres.length) return;
+    // Mermaid auto-renders every unprocessed .mermaid on import, racing this renderer.
+    // Mark them first (Mermaid skips elements that have data-processed) and keep the sources.
+    var srcs = pres.map(function (pre) { pre.setAttribute("data-processed", "pending"); return pre.textContent; });
+    import("https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs").then(function (m) {
+      var mermaid = m.default;
+      mermaid.initialize({ startOnLoad: false, theme: "base", securityLevel: "strict", flowchart: { htmlLabels: false, useMaxWidth: true } });
+      // Render one at a time with render(); parallel renders can fail with "theme not loaded".
+      return pres.reduce(function (done, pre, i) {
+        return done.then(function () {
+          return mermaid.render("easyhae-mmd-" + i, srcs[i]).then(function (out) {
+            pre.innerHTML = out.svg; pre.setAttribute("data-processed", "true");
+            decorateMermaid(pre);
+          }, function (err) { console.error("Mermaid diagram " + (i + 1) + ":", err); /* source text stays visible */ });
+        });
+      }, Promise.resolve()).then(function () { document.dispatchEvent(new Event("easyhae:rendered")); });
+    }).catch(function (err) { console.error("Mermaid failed to load:", err); /* source text stays visible */ });
+  }
+
+  /* ---------- Print: expand collapsed details ---------- */
+  window.addEventListener("beforeprint", function () { $$("details:not([open])").forEach(function (d) { d.open = true; d.setAttribute("data-print-opened", ""); }); });
+  window.addEventListener("afterprint", function () { $$("details[data-print-opened]").forEach(function (d) { d.open = false; d.removeAttribute("data-print-opened"); }); });
+
+  /* ---------- TOC + scrollspy ---------- */
+  var toc = document.getElementById("toc"), heads = $$("main h2[id]");
+  if (toc && heads.length > 1) {
+    var ol = document.createElement("ol");
+    var tocLinks = heads.map(function (h) { var li = document.createElement("li"), a = document.createElement("a"); a.href = "#" + h.id; a.textContent = h.textContent; li.appendChild(a); ol.appendChild(li); return a; });
+    toc.setAttribute("aria-label", T.toc); toc.appendChild(ol);
+    var spy = function () { var idx = 0; heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < window.innerHeight * 0.3) idx = i; }); tocLinks.forEach(function (a, i) { a.classList.toggle("current", i === idx); }); };
+    window.addEventListener("scroll", spy, { passive: true }); spy();
+  } else if (toc) { toc.remove(); }
+
+  /* Libraries are deferred: run after they load */
+  function boot() { initTables(); initCharts(); initMermaid(); }
+  if (document.readyState === "complete") boot(); else window.addEventListener("load", boot);
+})();
+</script>
+</body>
+</html>
