@@ -278,6 +278,11 @@ def lint(path):
     if "sources" in p.sections and p.sections[-1] != "sources":
         warnings.append("section.sources is not the last section; sources and evidence go at the very end")
     missing_src = sorted(set(r for r in p.src_refs if r not in p._ids))
+    m = re.search(r'<section[^>]*class="[^"]*\bsources\b[^"]*"[^>]*>(.*?)</section>', raw, re.S)
+    if m:
+        local = re.findall(r'(?:file://\S+|/Users/\S+|/home/\S+|~/\S+|[A-Za-z]:\\\S+|(?<![\w/])\.{1,2}/\S+)', re.sub(r"<[^>]+>", " ", m.group(1)))
+        if local:
+            warnings.append(f"sources list local paths {local[:3]}; list only external material (web, papers, public docs)")
     if missing_src:
         errors.append(f"source markers point to missing items: {missing_src}")
     if not p.lang:

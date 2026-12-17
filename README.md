@@ -166,7 +166,7 @@ read `easyhae/SKILL.md` and follow its workflow. Paths in it are relative to `ea
 
 ### Using it
 
-Point the agent at your material (files, folders, URLs, pasted text) and ask in plain words: "이해하기 쉽게 설명해줘", "한눈에 보이게 정리해줘", "explain this simply", "ELI5", "make an explainer". Pages are saved to your Downloads folder as `~/Downloads/easyhae/<slug>-<reader>.html` (e.g. `dns-general.html`, `redis-cache-ceo.html`). If that folder doesn't exist or the agent can't write there (sandbox, remote session), the page goes to `./easyhae-output/` in the working directory instead, and the final message says so. Name a path in your request to save elsewhere. The reader appears only in the file name, not on the page. Sources go in a final section, and the final message includes the score log.
+Point the agent at your material (files, folders, URLs, pasted text) and ask in plain words: "이해하기 쉽게 설명해줘", "한눈에 보이게 정리해줘", "explain this simply", "ELI5", "make an explainer". Pages are saved to your Downloads folder as `~/Downloads/easyhae/<slug>-<reader>.html` (e.g. `dns-general.html`, `redis-cache-ceo.html`). If that folder doesn't exist or the agent can't write there (sandbox, remote session), the page goes to `./easyhae-output/` in the working directory instead, and the final message says so. Name a path in your request to save elsewhere. The reader appears only in the file name, not on the page. External sources (web pages, papers, public docs) go in a final section (local files and pasted material are not listed), and the final message includes the score log.
 
 ### Viewing the page
 
