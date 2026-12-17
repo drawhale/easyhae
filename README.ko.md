@@ -70,14 +70,70 @@ python3 easyhae/scripts/easyhae_eval.py score scores.json  # 가중 점수, 필�
 
 ## 설치
 
-저장소를 받아서 스킬 폴더를 Claude Code 스킬 폴더에 링크합니다.
+스킬은 `easyhae/` 폴더 하나입니다. 공개 표준인 [Agent Skills](https://agentskills.io) 형식(`name`과 `description`이 들어간 `SKILL.md`가 있는 폴더)을 따르므로, 아래 에이전트 모두에서 같은 폴더를 그대로 씁니다. 저장소의 다른 파일은 실행에 필요 없습니다.
+
+필요한 것: 채점 스크립트를 돌릴 `python3`(표준 라이브러리만 사용), 그리고 만들어진 페이지를 열 때의 인터넷 연결(Chart.js, Mermaid, simple-datatables를 jsDelivr에서 불러옴).
+
+먼저 폴더를 받습니다.
 
 ```sh
 git clone https://github.com/drawhale/easyhae.git
-ln -s "$(pwd)/easyhae/easyhae" ~/.claude/skills/easyhae
+cd easyhae
 ```
 
-그다음 Claude Code에 *"이 폴더 내용을 이해하기 쉽게 설명해줘"*, *"이 RFC를 신입 프론트엔드 개발자용으로 쉽게 풀어줘"*처럼 요청합니다. 결과는 `./easyhae-output/<slug>.html`에 저장됩니다.
+그다음 에이전트의 스킬 폴더에 복사(`cp -r`)하거나 링크(`ln -s`)합니다. 링크하면 `git pull`만으로 스킬이 업데이트됩니다.
+
+### Claude Code
+
+```sh
+# 내 모든 프로젝트에서 쓰기
+mkdir -p ~/.claude/skills && ln -s "$(pwd)/easyhae" ~/.claude/skills/easyhae
+# 한 프로젝트에서만 쓰기 (커밋하면 팀과 공유됨)
+mkdir -p .claude/skills && cp -r easyhae .claude/skills/easyhae
+```
+
+새 세션을 열고 *"이 폴더 내용을 이해하기 쉽게 설명해줘"*, *"이 RFC를 신입 프론트엔드 개발자용으로 쉽게 풀어줘"*처럼 요청하거나, `/easyhae`로 직접 부릅니다.
+
+### Claude 앱 (claude.ai, Claude Desktop)
+
+`easyhae/`가 압축 파일의 맨 위에 오도록 압축한 뒤 **Settings → Capabilities → Skills**에서 올립니다. 채점 스크립트가 돌려면 코드 실행이 켜져 있어야 합니다.
+
+```sh
+zip -r easyhae.zip easyhae
+```
+
+### 다른 에이전트
+
+| 에이전트 | 개인용 (모든 프로젝트) | 프로젝트용 |
+|---|---|---|
+| OpenAI Codex | `~/.agents/skills/easyhae` (이전 버전: `~/.codex/skills/easyhae`) | `.agents/skills/easyhae` |
+| Gemini CLI | `~/.gemini/skills/easyhae` | `.gemini/skills/easyhae` 또는 `.agents/skills/easyhae` |
+| GitHub Copilot | `~/.copilot/skills/easyhae` | `.github/skills/easyhae` |
+| Cursor | `~/.cursor/skills/easyhae` | `.cursor/skills/easyhae` |
+| OpenCode | `~/.agents/skills/easyhae` | `.agents/skills/easyhae` |
+
+Codex 예:
+
+```sh
+mkdir -p ~/.agents/skills && ln -s "$(pwd)/easyhae" ~/.agents/skills/easyhae
+```
+
+Gemini CLI는 `gemini skills link ./easyhae`로 링크를 대신 만들 수 있습니다. 스킬이 아직 실험 기능인 버전에서는 설정에서 먼저 켜야 합니다.
+
+스킬 폴더 위치는 에이전트 버전에 따라 바뀝니다. 위 표는 2026년 12월 기준 각 에이전트 문서를 따른 것입니다. 스킬이 보이지 않으면 쓰는 에이전트 문서에서 현재 스킬 폴더 위치를 확인하세요.
+
+### 스킬을 지원하지 않는 에이전트
+
+폴더를 프로젝트 안 아무 곳에 두고, 에이전트 지침 파일(`AGENTS.md`, `.cursorrules`, `CLAUDE.md` 등)에서 가리키게 합니다.
+
+```md
+쉽게 설명해 달라거나 이해하기 쉽게 정리해 달라고 하면
+`easyhae/SKILL.md`를 읽고 그 작업 흐름을 따른다. 안의 경로는 `easyhae/` 기준이다.
+```
+
+### 쓰는 법
+
+자료(파일, 폴더, 링크, 붙여 넣은 글)를 알려 주고 "이해하기 쉽게 설명해줘", "한눈에 보이게 정리해줘", "explain this simply", "ELI5"처럼 말하면 됩니다. 결과는 `./easyhae-output/<slug>.html`에 저장되고, 마지막 메시지에 점수 기록이 함께 나옵니다.
 
 ### 페이지가 깨져 보일 때
 

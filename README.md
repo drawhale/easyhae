@@ -72,14 +72,70 @@ Because of the CDN libraries, the page needs network access on first open.
 
 ## Install
 
-Clone the repo and link the skill folder into your Claude Code skills directory:
+The skill is the `easyhae/` folder. It follows the open [Agent Skills](https://agentskills.io) format (a folder with a `SKILL.md` whose frontmatter has `name` and `description`), so the same folder works in every agent below. Nothing else in this repo is needed at runtime.
+
+Requirements: `python3` (standard library only) for the scoring script, and network access when a generated page is opened (it loads Chart.js, Mermaid, and simple-datatables from jsDelivr).
+
+Get the folder first:
 
 ```sh
 git clone https://github.com/drawhale/easyhae.git
-ln -s "$(pwd)/easyhae/easyhae" ~/.claude/skills/easyhae
+cd easyhae
 ```
 
-Then ask Claude Code something like *"이 폴더 내용을 이해하기 쉽게 설명해줘"* or *"explain this RFC simply for a new frontend dev"*. Pages are saved to `./easyhae-output/<slug>.html`.
+Then copy it (`cp -r`) or link it (`ln -s`, so `git pull` updates the skill) into your agent's skills directory.
+
+### Claude Code
+
+```sh
+# for you, in every project
+mkdir -p ~/.claude/skills && ln -s "$(pwd)/easyhae" ~/.claude/skills/easyhae
+# or for one project only (commit it to share with the team)
+mkdir -p .claude/skills && cp -r easyhae .claude/skills/easyhae
+```
+
+Start a new session. Ask *"이 폴더 내용을 이해하기 쉽게 설명해줘"* or *"explain this RFC simply for a new frontend dev"*, or call it directly with `/easyhae`.
+
+### Claude apps (claude.ai, Claude Desktop)
+
+Zip the folder so `easyhae/` is at the top level of the archive, then upload it under **Settings → Capabilities → Skills**. Code execution must be on for the scoring script to run.
+
+```sh
+zip -r easyhae.zip easyhae
+```
+
+### Other agents
+
+| Agent | Personal (all projects) | One project |
+|---|---|---|
+| OpenAI Codex | `~/.agents/skills/easyhae` (older versions: `~/.codex/skills/easyhae`) | `.agents/skills/easyhae` |
+| Gemini CLI | `~/.gemini/skills/easyhae` | `.gemini/skills/easyhae` or `.agents/skills/easyhae` |
+| GitHub Copilot | `~/.copilot/skills/easyhae` | `.github/skills/easyhae` |
+| Cursor | `~/.cursor/skills/easyhae` | `.cursor/skills/easyhae` |
+| OpenCode | `~/.agents/skills/easyhae` | `.agents/skills/easyhae` |
+
+Example for Codex:
+
+```sh
+mkdir -p ~/.agents/skills && ln -s "$(pwd)/easyhae" ~/.agents/skills/easyhae
+```
+
+Gemini CLI can also link it for you with `gemini skills link ./easyhae`. On versions where skills are still experimental, enable them in settings first.
+
+Skill paths change between agent releases. The table reflects the agents' docs as of December 2026; if the skill doesn't show up, check your agent's documentation for its current skills directory.
+
+### Agents without skill support
+
+Put the folder anywhere in the project and point the agent's instruction file (`AGENTS.md`, `.cursorrules`, `CLAUDE.md`, and so on) at it:
+
+```md
+When I ask to explain something simply or make it easy to understand,
+read `easyhae/SKILL.md` and follow its workflow. Paths in it are relative to `easyhae/`.
+```
+
+### Using it
+
+Point the agent at your material (files, folders, URLs, pasted text) and ask in plain words: "이해하기 쉽게 설명해줘", "한눈에 보이게 정리해줘", "explain this simply", "ELI5", "make an explainer". Pages are saved to `./easyhae-output/<slug>.html`, and the final message includes the score log.
 
 ### Viewing the page
 
