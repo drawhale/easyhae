@@ -18,6 +18,24 @@
       "prompt": "Explain how Git branching and merging works so my non-developer PM can understand why we get merge conflicts. Make it easy to understand.",
       "expected_output": "English HTML page for a non-technical reader: takeaway title, analogy with stated mapping and limits, diagram of branches diverging and merging, step-through of how a conflict arises, minimal jargon with definitions, static state carries the message. Final message includes a rubric score log (v0 → … ≤ v3) with purpose threshold; at most 3 revision rounds.",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "스마트폰으로 받은 문자 속 링크를 누르면 왜 위험한지, 우리 부모님(70대)도 알게 쉽게 설명해줘.",
+      "expected_output": "Korean HTML page with <html data-audience=\"senior\">: subtitle names the reader, summary box labeled 핵심 요약, 합니다체, sentences ≤ 60 chars (lint clean for senior), no unexplained English acronyms (URL, OTP, APK replaced or explained inline), examples from bank/family life, numbered 'what to do' steps, ≤ 4 items per list, nothing hover-only. Final message states the audience (senior + general) and the score log.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "우리 서비스에 Redis 캐시를 도입하자는 개발팀 제안을 대표님 보고용으로 쉽게 정리해줘. 응답 시간 평균 420ms → 40ms(재방문), 서버 비용 월 120만원 → 85만원, 도입 2주, 장애 시 캐시 끄면 기존 방식으로 동작.",
+      "expected_output": "Korean HTML decision page for audience ceo: TL;DR leads with the decision, cost and risk (money, time); 'cache' translated into business impact; KPI tiles with baselines (420→40 ms, 120→85만원/월); options compared; technical detail only in expert blocks; numbers match the input exactly; sentences ≤ 60 chars. Final message states the audience (adult + ceo) and the score log.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Explain how DNS resolution works simply.",
+      "expected_output": "English HTML page for the default audience (adult + general, everyone) because no reader was named: every term (resolver, root server, TTL) defined at first use with everyday analogies; final message says the default audience was assumed and how to ask for a specific reader.",
+      "files": []
     }
   ]
 }

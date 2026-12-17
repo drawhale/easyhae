@@ -8,7 +8,7 @@
       "name": "easyhae",
       "source": "./easyhae",
       "description": "Turns gathered material into one themed HTML page a reader understands on the first read (conclusion first, the right form for each piece, light/dark, Chart.js, Mermaid, sortable tables), then scores it and revises until it passes.",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "category": "productivity",
       "tags": ["explainer", "documentation", "html", "visualization", "korean"]
     }

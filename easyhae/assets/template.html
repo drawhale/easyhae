@@ -2,6 +2,8 @@
 <!--
   easyhae template. Copy this file, keep <head> styles/scripts and the final <script>, replace the demo content inside .page-body.
   Set <html lang> to the page language ("ko" → Korean UI strings).
+  Optional <html data-audience="child|teen|senior ceo|planner|developer"> (see references/audience.md):
+    child / senior → larger text and buttons; developer → page opens in the expert level.
   Libraries (pinned, loaded from jsDelivr; the page stays readable offline, only the enhancements drop):
     Chart.js 4.6.3          charts        <canvas data-chart> + <script type="application/json" class="chart-spec">
     Mermaid 13.0.0          diagrams      <pre class="mermaid" data-links data-tips data-steps>   (loaded only if present)
@@ -120,6 +122,10 @@
   button { font: inherit; }
   .controls button, .stepper-controls button { font-size: .85rem; padding: .35rem .85rem; min-height: 2.4rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--fg); cursor: pointer; }
   .controls button:hover, .stepper-controls button:hover:not(:disabled) { background: var(--bg-hover); }
+  /* Audience: larger text and targets for children and seniors (references/audience.md) */
+  html[data-audience~="child"], html[data-audience~="senior"] { font-size: 112.5%; }
+  html[data-audience~="child"] body, html[data-audience~="senior"] body { font-size: 19px; line-height: 1.85; }
+  html[data-audience~="senior"] .controls button, html[data-audience~="senior"] .stepper-controls button { min-height: 2.9rem; font-size: .95rem; }
   .controls button[aria-pressed="true"], .stepper-controls button[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
   button:disabled { opacity: .45; cursor: default; }
   :focus-visible { outline: 3px solid var(--accent-fill); outline-offset: 2px; }
@@ -423,7 +429,8 @@ flowchart LR
       bBasic.setAttribute("aria-pressed", String(!expert)); bExpert.setAttribute("aria-pressed", String(expert));
     };
     bBasic.onclick = function () { setLevel(false); }; bExpert.onclick = function () { setLevel(true); };
-    controls.appendChild(bBasic); controls.appendChild(bExpert); setLevel(false);
+    controls.appendChild(bBasic); controls.appendChild(bExpert);
+    setLevel(/(^|\s)developer(\s|$)/.test(document.documentElement.getAttribute("data-audience") || ""));
   }
 
   /* ---------- Stepper (works on plain elements and on Mermaid nodes after render) ---------- */

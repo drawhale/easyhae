@@ -16,6 +16,24 @@ Say "이해하기 쉽게 설명해줘", "explain this simply", "ELI5", or "make 
 - **Light interactivity that serves a reader intent**: term tooltips, linked highlight across text, diagram, and table, step-through diagrams, sortable and filterable tables, and a basic/expert toggle.
 - **Readable without clicking.** The takeaway, the key numbers, and the main structure are visible statically and survive printing.
 
+## Choosing the reader
+
+The page adapts its wording and explanations to the reader. Name the reader in plain words in your request; if you don't, the page is written for **everyone**.
+
+| Axis | Options | What changes |
+|---|---|---|
+| Age | child · teen · adult (default) · senior | Sentence length, vocabulary and loanwords, tone, example domain, text and button size |
+| Role | general (default) · CEO / executives · planner (PM) · developer · any other role | What leads the page, which terms count as known and which get translated, level of detail, favored charts and diagrams |
+
+Both axes combine, e.g. "60대 대표님 보고용" → senior + CEO. Examples:
+
+- *"우리 부모님도 알게 설명해줘"* → senior: short sentences, no unexplained English acronyms, larger text
+- *"대표님 보고용으로 정리해줘"* → CEO: decision, cost, and risk first; tech turned into business impact
+- *"신입 개발자용으로 풀어줘"* → developer: engineering terms used as-is, code and diagrams, opens in expert mode
+- *"디자이너에게 설명해줘"* → other role: the skill builds a profile (what they need, their vocabulary, examples from their work)
+
+The scoring pass grades against the chosen profile, and `lint` applies that profile's sentence-length limit. Profiles live in [`easyhae/references/audience.md`](easyhae/references/audience.md).
+
 ## How it works
 
 The skill follows nine steps in three groups:
@@ -165,7 +183,7 @@ cd easyhae-output && python3 -m http.server 8000
   marketplace.json       Claude Code plugin marketplace (one plugin: easyhae/)
 easyhae/                 the skill
   SKILL.md               workflow (9 steps)
-  references/            rules per form: principles, text, table, chart, diagram, interactive, rubric
+  references/            reader profiles (audience) and rules per form: principles, text, table, chart, diagram, interactive, rubric
   assets/template.html   themed page template (CSS, JS, library loading)
   scripts/easyhae_eval.py  lint + score
   evals/evals.json       test prompts

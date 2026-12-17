@@ -17,6 +17,10 @@ NAMES = {
     "E": "Concreteness", "F": "Form fit", "G": "Table quality", "H": "Chart quality",
     "I": "Diagram quality", "J": "Interactivity", "K": "Accuracy", "L": "Rendering & a11y",
 }
+# Sentence-length limits per audience: (Korean chars, English words). See references/audience.md.
+AGE_LIMITS = {"child": (40, 15), "teen": (60, 20), "adult": (80, 30), "senior": (60, 20)}
+ROLE_LIMITS = {"ceo": (60, 20)}
+AGES = set(AGE_LIMITS)
 PURPOSES = {
     "decision":  ({"A": 3, "B": 2, "F": 2}, 85),
     "status":    ({"A": 2, "G": 2, "H": 2}, 80),
@@ -62,6 +66,7 @@ class Page(HTMLParser):
         self.num_cells = 0
         self.text_chunks = []
         self.lang = ""
+        self.audience = []
         self.skip = 0  # inside script/style
         self.dup_ids = []
         self._ids = set()
@@ -80,6 +85,7 @@ class Page(HTMLParser):
             self.in_head = True
         if tag == "html":
             self.lang = (a.get("lang") or "").lower()
+            self.audience = (a.get("data-audience") or "").lower().split()
         if a.get("id"):
             if a["id"] in self._ids:
                 self.dup_ids.append(a["id"])
@@ -224,12 +230,20 @@ def lint(path):
     body_text = "\n".join(" ".join(line.split()) for line in "".join(p.text_chunks).split("\n") if line.strip())
     ko = p.lang.startswith("ko") or len(re.findall(r"[가-힣]", body_text)) > len(body_text) * 0.2
     sentences = split_sentences(body_text)
+    ages = [t for t in p.audience if t in AGES]
+    age = ages[0] if ages else "adult"
+    roles = [t for t in p.audience if t not in AGES]
+    info["audience"] = " ".join([age] + (roles or ["general"]))
+    ko_max, en_max = AGE_LIMITS[age]
+    for r in roles:
+        if r in ROLE_LIMITS:
+            ko_max, en_max = min(ko_max, ROLE_LIMITS[r][0]), min(en_max, ROLE_LIMITS[r][1])
     if ko:
-        long = [s for s in sentences if len(s) > 80]
-        limit = "80 chars"
+        long = [s for s in sentences if len(s) > ko_max]
+        limit = f"{ko_max} chars for {info['audience']}"
     else:
-        long = [s for s in sentences if len(s.split()) > 30]
-        limit = "30 words"
+        long = [s for s in sentences if len(s.split()) > en_max]
+        limit = f"{en_max} words for {info['audience']}"
     info["sentences"] = len(sentences)
     info["long_sentences"] = len(long)
     if sentences and len(long) / len(sentences) > 0.15:
@@ -238,6 +252,10 @@ def lint(path):
         hits = re.findall(r"에 있어서|를 통해서?|을 통해서?|되어[지질져]|하게 되었|에 대한 [^ ]+에 대한|(?:[가-힣]+의 ){3,}", body_text)
         if hits:
             warnings.append(f"Korean translationese / nominalization patterns: {sorted(set(hits))[:6]}")
+    if ko and age in ("child", "senior"):
+        acr = sorted(set(re.findall(r"\b[A-Z]{2,}\b", body_text)))
+        if acr:
+            warnings.append(f"English acronyms on a {age} page: {acr[:8]}; use Korean words or explain each next to it")
     if not p.lang:
         warnings.append("<html lang> not set (controls fall back to English)")
 
@@ -288,6 +306,7 @@ def score(path):
     lost.sort(key=lambda t: (-t[0], t[1]))
     return {
         "purpose": purpose,
+        "audience": data.get("audience") or "adult general (default)",
         "version": data.get("version"),
         "score": pct,
         "threshold": threshold,

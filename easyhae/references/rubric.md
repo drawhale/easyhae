@@ -28,6 +28,12 @@ You built the page, so you will be tempted to grade it kindly. Counter that:
 - **Every score needs evidence**: quote the heading, sentence, or element, or cite the `lint` output. A score without evidence counts as 0.
 - **When torn between two scores, pick the lower one.**
 - Score the page as the target reader would meet it, not as you intended it.
+- **Score against the audience profile** from step 2 (audience.md; default `adult` + `general` = everyone). The same sentence can be a 2 for developers and a 0 for seniors. In particular:
+  - **B**: a term outside the profile's known terms used before it is defined → at most 1. Known terms over-explained (for example, defining "API" for developers) → at most 1.
+  - **C**: load limits follow the profile (child ≤ 3 items per list, senior ≤ 4).
+  - **D**: sentence length and tone follow the profile; lint applies the profile's limit from `data-audience`. Wrong register (반말 for seniors, 합니다체 stiffness for children) → at most 1.
+  - **E**: examples and analogies come from the reader's world. Examples from the wrong world (code samples for a CEO, office scenarios for a child) → at most 1.
+  - **A**: the TL;DR leads with what this role cares about (audience.md §3.2 "leads with"). A CEO TL;DR without the decision or cost → at most 1.
 - Run `scripts/easyhae_eval.py lint` first. Its findings are facts; scores must not contradict them.
 
 ---
@@ -153,11 +159,12 @@ build v0 → lint → score → pass? ─yes→ report
 
 ## 6. Score file format
 
-The score file is JSON: one entry per item, `null` for N/A.
+The score file is JSON: one entry per item, `null` for N/A. `audience` records the profile you scored against (age and role, space-separated).
 
 ```json
 {
   "purpose": "teach",
+  "audience": "adult general",
   "version": 0,
   "scores": {
     "A": {"score": 2, "evidence": "h1 'OAuth hands your app a key, never your password'; TL;DR has the point + action"},

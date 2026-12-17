@@ -1,6 +1,6 @@
 ---
 name: easyhae
-description: Turns gathered material (notes, docs, code, data, URLs, conversation) into a single themed HTML page (light/dark, Chart.js charts, Mermaid diagrams, sortable tables) that a person can understand quickly — conclusion first, right ordering, and the right form for each piece (prose, list, table, chart, diagram), with light interactivity. Use this skill whenever the user asks to make something easy to understand or digestible, e.g. "이해하기 쉽게 설명해줘", "쉽게 풀어서 설명해줘", "알기 쉽게 정리해줘", "한눈에 보이게 정리해줘", "비전공자도 알게 설명해줘", "초보자용으로 풀어줘", "explain this simply", "make this easy to understand", "ELI5", "make an explainer", or when they hand over a pile of material and want a clear explainer, overview, onboarding page, or visual summary of it — even if they don't mention HTML.
+description: Turns gathered material (notes, docs, code, data, URLs, conversation) into a single themed HTML page (light/dark, Chart.js charts, Mermaid diagrams, sortable tables) that a person can understand quickly — conclusion first, right ordering, and the right form for each piece (prose, list, table, chart, diagram), with light interactivity. Use this skill whenever the user asks to make something easy to understand or digestible, e.g. "이해하기 쉽게 설명해줘", "쉽게 풀어서 설명해줘", "알기 쉽게 정리해줘", "한눈에 보이게 정리해줘", "비전공자도 알게 설명해줘", "초보자용으로 풀어줘", "부모님도 알게 설명해줘", "대표님 보고용으로 쉽게 정리해줘", "개발자용으로 풀어줘", "explain this simply", "make this easy to understand", "ELI5", "make an explainer", or when they hand over a pile of material and want a clear explainer, overview, onboarding page, or visual summary of it — even if they don't mention HTML.
 ---
 
 # easyhae — make it easy to understand
@@ -29,10 +29,16 @@ If the material is missing something the explanation needs (a number, a step, a 
 
 Write these four lines for yourself before designing anything:
 
-- **Reader**: who, and what they already know. Default when unstated: a smart outsider — intelligent, motivated, no domain jargon.
+- **Reader (audience)**: who, and what they already know. Read `references/audience.md` and set two axes:
+  - **Age** decides *how* it is said: `child`, `teen`, `adult`, `senior`.
+  - **Role** decides *what* is said and which terms count as known: `general`, `ceo`, `planner`, `developer`, or any other role (build its profile with audience.md §4).
+  - **Default when the user names no reader: `adult` + `general`, i.e. everyone.** Define every term a newspaper reader wouldn't know and use everyday examples.
+  - Write down the profile's settings (known terms, what to lead with, example domain, sentence limit, tone). Steps 3–8 follow them.
 - **Purpose**: what the reader should be able to *do or decide* after reading (decide / follow steps / understand a concept / compare options / see status / find their own case).
 - **Takeaway**: the whole page in one sentence. This becomes the page title.
 - **Language**: write the page in the user's language (Korean request → Korean page), even though this skill is written in English.
+
+Show the reader in the page subtitle (`· 대상: 개발자`) and set `<html data-audience="…">` when the profile has a template setting (audience.md §5).
 
 Ask the user only if the reader or purpose is genuinely ambiguous and would change the page substantially. Otherwise pick sensible defaults and state them in your final message.
 
@@ -174,7 +180,7 @@ Why the cap: after three rounds, further self-revision mostly churns. A remainin
 In the final message, give:
 
 - the file path as a clickable link, and an HTTP URL if you served it (see Delivery in step 7),
-- the reader and purpose you assumed (one line each),
+- the reader (age + role, and whether it was the default "everyone") and the purpose you assumed, one line each; if you used the default, add one line on how to ask for a specific reader (e.g. "부모님용으로", "개발자용으로"),
 - the structure in one line (e.g. "TL;DR → architecture diagram → 4-step flow → comparison table → FAQ"),
 - **the score log**: score per version and pass/fail against the threshold, e.g. `v0 72 → v1 81 → v2 88 ✓ (teach, threshold 85)`, plus one line on what each revision fixed,
 - if it did not pass: the remaining weak items and what would fix them (often missing material),
@@ -187,6 +193,7 @@ Keep the message short. The page is the deliverable.
 
 | File | Read when |
 |---|---|
+| `references/audience.md` | Step 2, always: reader profiles (age × role), default "everyone", known terms, tone, sentence limits |
 | `references/principles.md` | Always, for diagnosis, ordering frameworks, and the master checklist |
 | `references/text.md` | Writing any prose: sentences, paragraphs, examples, analogies, numbers |
 | `references/table.md` | Using a table: row/column orientation, column count and order, alignment |
