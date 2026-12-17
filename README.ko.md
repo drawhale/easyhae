@@ -164,14 +164,14 @@ Gemini CLI는 `gemini skills link ./easyhae`로 링크를 대신 만들 수 있�
 
 ### 쓰는 법
 
-자료(파일, 폴더, 링크, 붙여 넣은 글)를 알려 주고 "이해하기 쉽게 설명해줘", "한눈에 보이게 정리해줘", "explain this simply", "ELI5"처럼 말하면 됩니다. 결과는 `./easyhae-output/<slug>-<독자>.html`에 저장됩니다(예: `dns-general.html`, `redis-cache-ceo.html`). 독자는 파일 이름에만 남고 페이지에는 적지 않습니다. 출처는 문서 맨 끝에 모아 두고, 마지막 메시지에 점수 기록이 함께 나옵니다.
+자료(파일, 폴더, 링크, 붙여 넣은 글)를 알려 주고 "이해하기 쉽게 설명해줘", "한눈에 보이게 정리해줘", "explain this simply", "ELI5"처럼 말하면 됩니다. 결과는 다운로드 폴더의 `~/Downloads/easyhae/<slug>-<독자>.html`에 저장됩니다(예: `dns-general.html`, `redis-cache-ceo.html`). 다운로드 폴더가 없거나 에이전트가 거기에 쓸 수 없으면(샌드박스, 원격 접속) 작업 폴더의 `./easyhae-output/`에 저장하고, 마지막 메시지에서 알려 줍니다. 다른 곳에 저장하려면 요청에 경로를 적습니다. 독자는 파일 이름에만 남고 페이지에는 적지 않습니다. 출처는 문서 맨 끝에 모아 두고, 마지막 메시지에 점수 기록이 함께 나옵니다.
 
 ### 페이지가 깨져 보일 때
 
 브라우저로 HTML을 엽니다. 글씨가 안 보이거나, 다이어그램이 검게 칠해지거나, 표 테두리가 없으면 보는 쪽이 콘텐츠 보안 정책(CSP)으로 인라인 스타일과 스크립트를 막고 있을 가능성이 큽니다. 이때는 HTTP로 띄워서 엽니다.
 
 ```sh
-cd easyhae-output && python3 -m http.server 8000
+cd ~/Downloads/easyhae && python3 -m http.server 8000   # 또는 페이지가 저장된 폴더
 ```
 
 ## 폴더 구성
