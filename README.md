@@ -76,7 +76,7 @@ The skill is the `easyhae/` folder. It follows the open [Agent Skills](https://a
 
 Requirements: `python3` (standard library only) for the scoring script, and network access when a generated page is opened (it loads Chart.js, Mermaid, and simple-datatables from jsDelivr).
 
-Get the folder first:
+In Claude Code you can install straight from GitHub (next section). For every other install, get the folder first:
 
 ```sh
 git clone https://github.com/drawhale/easyhae.git
@@ -87,6 +87,19 @@ Then copy it (`cp -r`) or link it (`ln -s`, so `git pull` updates the skill) int
 
 ### Claude Code
 
+**From GitHub (recommended).** This repo is a Claude Code plugin marketplace, so no clone is needed. In a Claude Code session:
+
+```
+/plugin marketplace add drawhale/easyhae
+/plugin install easyhae@easyhae
+```
+
+On Claude Code 2.1.275 or later this works in one step: `/plugin install easyhae --marketplace drawhale/easyhae`. From a shell, use `claude plugin marketplace add drawhale/easyhae` and `claude plugin install easyhae@easyhae` (add `--scope project` to share it through the project's settings).
+
+Plugin skills are namespaced, so call it directly with `/easyhae:easyhae`, or just ask in plain words. To update, run `claude plugin update easyhae@easyhae` or use `/plugin` → Installed. Third-party marketplaces don't auto-update by default.
+
+**Manual install.** Copy or link the folder instead:
+
 ```sh
 # for you, in every project
 mkdir -p ~/.claude/skills && ln -s "$(pwd)/easyhae" ~/.claude/skills/easyhae
@@ -94,7 +107,7 @@ mkdir -p ~/.claude/skills && ln -s "$(pwd)/easyhae" ~/.claude/skills/easyhae
 mkdir -p .claude/skills && cp -r easyhae .claude/skills/easyhae
 ```
 
-Start a new session. Ask *"이 폴더 내용을 이해하기 쉽게 설명해줘"* or *"explain this RFC simply for a new frontend dev"*, or call it directly with `/easyhae`.
+Start a new session. Ask *"이 폴더 내용을 이해하기 쉽게 설명해줘"* or *"explain this RFC simply for a new frontend dev"*, or call it directly with `/easyhae` (manual install) or `/easyhae:easyhae` (plugin install).
 
 ### Claude apps (claude.ai, Claude Desktop)
 
@@ -148,6 +161,8 @@ cd easyhae-output && python3 -m http.server 8000
 ## Repository layout
 
 ```
+.claude-plugin/
+  marketplace.json       Claude Code plugin marketplace (one plugin: easyhae/)
 easyhae/                 the skill
   SKILL.md               workflow (9 steps)
   references/            rules per form: principles, text, table, chart, diagram, interactive, rubric

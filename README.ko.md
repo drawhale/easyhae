@@ -74,7 +74,7 @@ python3 easyhae/scripts/easyhae_eval.py score scores.json  # 가중 점수, 필�
 
 필요한 것: 채점 스크립트를 돌릴 `python3`(표준 라이브러리만 사용), 그리고 만들어진 페이지를 열 때의 인터넷 연결(Chart.js, Mermaid, simple-datatables를 jsDelivr에서 불러옴).
 
-먼저 폴더를 받습니다.
+Claude Code는 GitHub에서 바로 설치할 수 있습니다(다음 절). 그 밖의 설치는 먼저 폴더를 받습니다.
 
 ```sh
 git clone https://github.com/drawhale/easyhae.git
@@ -85,6 +85,19 @@ cd easyhae
 
 ### Claude Code
 
+**GitHub에서 바로 설치 (추천).** 이 저장소는 Claude Code 플러그인 마켓플레이스라서 clone할 필요가 없습니다. Claude Code 세션에서 입력합니다.
+
+```
+/plugin marketplace add drawhale/easyhae
+/plugin install easyhae@easyhae
+```
+
+Claude Code 2.1.275 이상에서는 한 줄로도 됩니다: `/plugin install easyhae --marketplace drawhale/easyhae`. 터미널에서는 `claude plugin marketplace add drawhale/easyhae`, `claude plugin install easyhae@easyhae`를 씁니다. 프로젝트 설정으로 팀과 공유하려면 `--scope project`를 붙입니다.
+
+플러그인 스킬에는 플러그인 이름이 앞에 붙으므로 직접 부를 때는 `/easyhae:easyhae`를 씁니다. 평소처럼 말로 요청해도 됩니다. 업데이트는 `claude plugin update easyhae@easyhae` 또는 `/plugin` → Installed에서 합니다. 외부 마켓플레이스는 기본으로 자동 업데이트되지 않습니다.
+
+**직접 설치.** 폴더를 복사하거나 링크합니다.
+
 ```sh
 # 내 모든 프로젝트에서 쓰기
 mkdir -p ~/.claude/skills && ln -s "$(pwd)/easyhae" ~/.claude/skills/easyhae
@@ -92,7 +105,7 @@ mkdir -p ~/.claude/skills && ln -s "$(pwd)/easyhae" ~/.claude/skills/easyhae
 mkdir -p .claude/skills && cp -r easyhae .claude/skills/easyhae
 ```
 
-새 세션을 열고 *"이 폴더 내용을 이해하기 쉽게 설명해줘"*, *"이 RFC를 신입 프론트엔드 개발자용으로 쉽게 풀어줘"*처럼 요청하거나, `/easyhae`로 직접 부릅니다.
+새 세션을 열고 *"이 폴더 내용을 이해하기 쉽게 설명해줘"*, *"이 RFC를 신입 프론트엔드 개발자용으로 쉽게 풀어줘"*처럼 요청하거나, `/easyhae`(직접 설치) 또는 `/easyhae:easyhae`(플러그인 설치)로 직접 부릅니다.
 
 ### Claude 앱 (claude.ai, Claude Desktop)
 
@@ -146,6 +159,8 @@ cd easyhae-output && python3 -m http.server 8000
 ## 폴더 구성
 
 ```
+.claude-plugin/
+  marketplace.json       Claude Code 플러그인 마켓플레이스 (플러그인 하나: easyhae/)
 easyhae/                 스킬
   SKILL.md               작업 흐름 (9단계)
   references/            형식별 규칙: principles, text, table, chart, diagram, interactive, rubric

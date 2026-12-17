@@ -4,6 +4,7 @@
 !/README.md
 !/README.ko.md
 !/.gitignore
+!/.claude-plugin/
 .DS_Store
 __pycache__/
 *.pyc

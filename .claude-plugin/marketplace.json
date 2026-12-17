@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "easyhae",
+  "owner": { "name": "drawhale", "url": "https://github.com/drawhale" },
+  "metadata": { "description": "easyhae: turn material into one easy-to-understand HTML page" },
+  "plugins": [
+    {
+      "name": "easyhae",
+      "source": "./easyhae",
+      "description": "Turns gathered material into one themed HTML page a reader understands on the first read (conclusion first, the right form for each piece, light/dark, Chart.js, Mermaid, sortable tables), then scores it and revises until it passes.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "tags": ["explainer", "documentation", "html", "visualization", "korean"]
+    }
+  ]
+}
