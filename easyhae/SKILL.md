@@ -150,6 +150,7 @@ The template ships the visual system, so don't restyle it per page:
 Rules for the build:
 
 - **Use only the template's libraries.** Don't add other external scripts, fonts, or styles; each one is another thing that can fail to load.
+- **Don't patch the template's CSS or JS inside a page.** Extra `<style>` blocks drift from the template and break its behavior (for example, `overflow` on `.table-wrap` clips the table search box's focus ring). If something renders wrong, report it as a template problem in the final message instead.
 - **Title is the takeaway sentence**, not a topic label. Same for chart and table titles: "Sales rebounded from Q3", not "Monthly sales".
 - **A TL;DR box at the top** with 2–4 lines: conclusion, why it matters, what to do.
 - **Headings are statements** a skimmer can read as the story.
