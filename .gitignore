@@ -1,4 +1,9 @@
-.claude/
+# Track only the skill folder and the READMEs
+/*
+!/easyhae/
+!/README.md
+!/README.ko.md
+!/.gitignore
 .DS_Store
 __pycache__/
 *.pyc

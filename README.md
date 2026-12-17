@@ -16,8 +16,6 @@ Say "이해하기 쉽게 설명해줘", "explain this simply", "ELI5", or "make 
 - **Light interactivity that serves a reader intent**: term tooltips, linked highlight across text, diagram, and table, step-through diagrams, sortable and filterable tables, and a basic/expert toggle.
 - **Readable without clicking.** The takeaway, the key numbers, and the main structure are visible statically and survive printing.
 
-See [`easyhae-output/easyhae-skill-guide.html`](easyhae-output/easyhae-skill-guide.html) for an example: the skill explaining itself, in Korean.
-
 ## How it works
 
 The skill follows nine steps in three groups:
@@ -100,10 +98,8 @@ easyhae/                 the skill
   assets/template.html   themed page template (CSS, JS, library loading)
   scripts/easyhae_eval.py  lint + score
   evals/evals.json       test prompts
-docs/                    research notes the skill is based on (Korean)
-easyhae-output/          example output
 ```
 
 ## Background
 
-The rules come from the research notes in [`docs/`](docs/README.md). They draw on cognitive load theory, Mayer's multimedia principles, the pyramid principle / BLUF / SCQA, the given–new contract, Cleveland & McGill's graphical perception ranking, Moody's *Physics of Notations*, and Yi et al.'s interaction intents. Rules of thumb are marked as such in the notes.
+The rules draw on cognitive load theory, Mayer's multimedia principles, the pyramid principle / BLUF / SCQA, the given–new contract, Cleveland & McGill's graphical perception ranking, Moody's *Physics of Notations*, and Yi et al.'s interaction intents.

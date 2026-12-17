@@ -14,8 +14,6 @@
 - **인터랙션은 독자가 하려는 일이 있을 때만 넣습니다.** 용어 툴팁, 글·다이어그램·표 사이 연결 강조, 단계 넘기기 다이어그램, 정렬·검색 표, 기본/자세히 전환이 있습니다.
 - **아무것도 누르지 않아도 읽힙니다.** 결론, 핵심 숫자, 큰 구조는 항상 화면에 보이고, 인쇄해도 남습니다.
 
-예시는 [`easyhae-output/easyhae-skill-guide.html`](easyhae-output/easyhae-skill-guide.html)입니다. 이 스킬이 자기 자신을 설명한 페이지입니다.
-
 ## 동작 방식
 
 9단계를 세 묶음으로 진행합니다.
@@ -98,10 +96,8 @@ easyhae/                 스킬
   assets/template.html   테마가 적용된 페이지 템플릿 (CSS, JS, 라이브러리 로딩)
   scripts/easyhae_eval.py  lint + 채점
   evals/evals.json       테스트 프롬프트
-docs/                    스킬의 바탕이 된 조사 노트
-easyhae-output/          결과 예시
 ```
 
 ## 배경
 
-규칙은 [`docs/`](docs/README.md)의 조사 노트에서 왔습니다. 인지 부하 이론, Mayer의 멀티미디어 원칙, 피라미드 원칙·BLUF·SCQA, 구정보→신정보 순서, Cleveland & McGill의 그래프 지각 순위, Moody의 *Physics of Notations*, Yi 외의 인터랙션 의도 분류를 참고했습니다. 경험칙은 노트에 따로 표시했습니다.
+규칙은 인지 부하 이론, Mayer의 멀티미디어 원칙, 피라미드 원칙·BLUF·SCQA, 구정보→신정보 순서, Cleveland & McGill의 그래프 지각 순위, Moody의 *Physics of Notations*, Yi 외의 인터랙션 의도 분류를 참고했습니다.
