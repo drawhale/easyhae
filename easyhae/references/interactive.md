@@ -287,15 +287,29 @@ Use when a process has distinct steps **and each step changes the state of the s
 
 | Area | Holds | Rules |
 |---|---|---|
-| Controller | Numbered step list (each item one sentence), Previous / Next, step counter, Play (optional), Start over | The list is always visible and clickable; it is also the static and print view, so each item must stand alone |
-| Preview (stage) | The same parts at every step; only their state changes | Keep the layout fixed between steps so the eye compares like with like; show what changed with emphasis (`data-sim-hot`), not by moving the layout |
+| Controller | Numbered step list (each item a short label plus one sentence), Previous / Next, step counter, Play (optional), Start over | The list is always visible and clickable; it is also the static and print view, so each item must stand alone |
+| Preview (stage) | The same parts at every step; only their state changes | Keep the layout fixed between steps so the eye compares like with like; the template marks what this step changed, so `data-sim-hot` is only for the one box the step is about |
+
+- **Layout follows the step count.** Up to 5 steps: the list becomes a horizontal step bar above a full-width stage, and the current step's sentence shows in a note under the stage (`layout-top`). 6–7 steps: the list stays beside the stage and the stage sticks in view while the list scrolls. Override with `data-layout="top"` or `"side"` on the figure. A stage squeezed into half the width forces its parts into cramped rows; give it the width.
+- **Give each step a short label** (2–3 words: a time, a phase, an actor) so the step bar can show it. Start the `<li>` with `<b>Label</b>`, or set `data-label`, or write `Label: sentence` (a lead of up to 16 characters before `: `). On phones the bar shows numbers only and the note carries the label.
+- **Draw each part in its own shape.** A box with a label in it fits a single value; other contents read faster in their natural form:
+
+  | Content | Part | Shows at a glance |
+  |---|---|---|
+  | One value (a status word, a file) | `.sim-token` | The value |
+  | A fixed sequence of states (draft → review → live) | `.sim-track` | Where it is, what came before, what's left |
+  | Items that get ticked (repos reported, tasks done) | `.sim-checklist` | Which are done, plus a count and bar |
+  | A message someone sees (chat post, notification) | `.sim-msg` | What the reader of that message actually gets |
+
+  The track's current state and ticked items carry their own colour, so they need no extra mark.
+- **Mark only what changed, briefly.** The template compares each step with the one before. An object that shows a new state (same `data-sim-key`, new value) and a value that changed get a tint that fades out over about a second; things that merely appear only fade in. A lasting ring on every change turns into decoration and competes with the content; the step note under the stage says in words what changed. With reduced motion the tint stays, quietly. Don't mark every box `data-sim-hot`: when most boxes are emphasized, none stands out (the lint warns above 50% per step).
 
 - **3–7 steps.** More than 7: split into stages, each with its own simulator.
 - **Change one or two things per step.** If everything changes at once, the reader can't tell what the step did.
 - **Reader-advanced.** Previous/Next first; Play is optional and stops at the last step (see the step-through row in §4.4).
 - **Show continuity.** When the same object moves or changes (a request travels to the server, a slot goes from empty to filled), mark its per-step versions with one `data-sim-key`; the template animates it from the old position or morphs it in place, so the reader sees one thing changing instead of one thing vanishing and another appearing. The step highlight slides between steps and numbers count to their new value. All motion is off under `prefers-reduced-motion`.
 - **A changing number belongs in the stage**, e.g. "Visitor waits 420 ms in total", via a compute function on `v.step`.
-- **Narrow screens**: the stage moves above the controls, and scene boxes stack vertically, so the preview and the Previous/Next buttons stay close together.
+- **Narrow screens**: in the side layout the stage moves above the controls; scene boxes stack vertically, so the preview and the Previous/Next buttons stay close together.
 
 Not a step simulator: a linear process where nothing visible changes except "which step" → numbered list or `figure.stepper`.
 

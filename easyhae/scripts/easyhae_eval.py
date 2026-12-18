@@ -301,7 +301,7 @@ def lint(path):
                 warnings.append(f"{name}: {n} steps; split into stages of 7 or fewer")
             if "sim-stage" not in body:
                 errors.append(f"{name}: step simulator needs a .sim-stage preview area")
-            specs = re.findall(r'\bdata-sim-(?:at|hot)="([^"]*)"', body)
+            specs = re.findall(r'\bdata-sim-(?:at|hot|done)="([^"]*)"', body)
             if not specs and not re.search(r'\bdata-sim-out="', body):
                 errors.append(f"{name}: the stage never changes; mark elements with data-sim-at / data-sim-hot")
             for spec in specs:
@@ -309,6 +309,21 @@ def lint(path):
                     errors.append(f"{name}: bad step spec '{spec}' (use 2, 2-3, 2-, -2, 1,3)")
                 elif n and any(int(x) > n for x in re.findall(r"\d+", spec)):
                     errors.append(f"{name}: step spec '{spec}' refers to a step beyond {n}")
+            # Emphasis should single out what matters; if most boxes are hot on most steps, nothing stands out.
+            nodes = re.findall(r'<div\b[^>]*\bclass="[^"]*\bsim-node\b[^"]*"[^>]*>', body)
+            if n and len(nodes) >= 2:
+                def in_steps(spec, k):
+                    for part in spec.split(","):
+                        m2 = re.fullmatch(r"\s*(\d*)\s*-\s*(\d*)\s*", part)
+                        if m2 and (not m2[1] or k >= int(m2[1])) and (not m2[2] or k <= int(m2[2])):
+                            return True
+                        if part.strip().isdigit() and int(part) == k:
+                            return True
+                    return False
+                hots = [h for t in nodes for h in re.findall(r'\bdata-sim-hot="([^"]*)"', t)]
+                share = sum(sum(in_steps(h, k) for h in hots) for k in range(1, n + 1)) / (n * len(nodes))
+                if share > 0.5:
+                    warnings.append(f"{name}: {share:.0%} of boxes are emphasized per step on average; mark only the box that matters at each step (changes are already marked)")
             continue
         if not sid:
             errors.append(f"{name}: figure.sim needs an id that matches its registered function")
