@@ -164,14 +164,15 @@
   .table-wrap:has(.datatable-wrapper) { overflow: visible; }
   @media (max-width: 600px) { table.data thead th { white-space: normal; } table.data th, table.data td { padding: .5rem .55rem; } }
   figure .fig-title { font-weight: 700; margin-bottom: .3rem; }
-  table.data { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .94rem; font-variant-numeric: tabular-nums; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; background: var(--bg); }
+  table.data { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .94rem; font-variant-numeric: tabular-nums; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg); }
   table.data caption { caption-side: top; text-align: left; font-weight: 700; padding: 0 0 .5rem; color: var(--fg); }
   table.data th, table.data td { padding: .62rem .85rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
   table.data thead th { background: var(--bg-muted); color: var(--fg); font-weight: 700; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
   table.data tbody tr:last-child td { border-bottom: 0; }
-  /* Tables don't clip cell backgrounds to their border-radius, so round the corner cells too. */
-  table.data thead tr:first-child > :first-child { border-top-left-radius: calc(var(--radius) - 1px); }
-  table.data thead tr:first-child > :last-child { border-top-right-radius: calc(var(--radius) - 1px); }
+  /* Tables don't clip cell backgrounds to their border-radius, so round the corner cells too.
+     (No overflow: hidden on the table: it would clip the caption at the rounded top-left corner.) */
+  :is(table.data thead, table.data:not(:has(thead)) tbody:first-of-type) > tr:first-child > :first-child { border-top-left-radius: calc(var(--radius) - 1px); }
+  :is(table.data thead, table.data:not(:has(thead)) tbody:first-of-type) > tr:first-child > :last-child { border-top-right-radius: calc(var(--radius) - 1px); }
   :is(table.data:not(:has(tfoot)) tbody:last-of-type, table.data tfoot) > tr:last-child > :first-child { border-bottom-left-radius: calc(var(--radius) - 1px); }
   :is(table.data:not(:has(tfoot)) tbody:last-of-type, table.data tfoot) > tr:last-child > :last-child { border-bottom-right-radius: calc(var(--radius) - 1px); }
   table.data tbody tr:hover td { background: var(--bg-hover); }
@@ -1197,7 +1198,18 @@ flowchart LR
     var ol = document.createElement("ol");
     var tocLinks = heads.map(function (h) { var li = document.createElement("li"), a = document.createElement("a"); a.href = "#" + h.id; a.textContent = h.textContent; li.appendChild(a); ol.appendChild(li); return a; });
     toc.setAttribute("aria-label", T.toc); toc.appendChild(ol);
-    var spy = function () { var idx = 0; heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < window.innerHeight * 0.3) idx = i; }); tocLinks.forEach(function (a, i) { a.classList.toggle("current", i === idx); }); };
+    // Short closing sections can't scroll up to the 30% line, so: a clicked entry stays current until the reader scrolls
+    // by hand, and at the very bottom of the page the last section is current.
+    var tocPinned = -1;
+    var spy = function () {
+      var idx = 0, root = document.documentElement;
+      if (tocPinned >= 0) idx = tocPinned;
+      else if (window.innerHeight + window.scrollY >= root.scrollHeight - 2) idx = heads.length - 1;
+      else heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < window.innerHeight * 0.3) idx = i; });
+      tocLinks.forEach(function (a, i) { a.classList.toggle("current", i === idx); });
+    };
+    toc.addEventListener("click", function (e) { var i = tocLinks.indexOf(e.target.closest("a")); if (i >= 0) { tocPinned = i; spy(); } });
+    ["wheel", "touchstart", "keydown"].forEach(function (t) { window.addEventListener(t, function () { tocPinned = -1; }, { passive: true }); });
     window.addEventListener("scroll", spy, { passive: true }); spy();
   } else if (toc) { toc.remove(); }
 
