@@ -54,7 +54,7 @@
     color-scheme: dark;
   }
   :root {
-    --radius: 10px; --measure: 46rem;
+    --radius: 24px; --radius-sm: 16px; --measure: 46rem;
     --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
     /* Mermaid 13 reads these directly, so diagrams follow the theme without re-rendering */
     --mermaid-fontFamily: var(--font); --mermaid-fontSize: 15px;
@@ -126,8 +126,8 @@
   details[open] > summary { margin-bottom: .6rem; }
 
   button { font: inherit; }
-  .controls button, .stepper-controls button { font-size: .85rem; padding: .35rem .85rem; min-height: 2.4rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--fg); cursor: pointer; }
-  .controls button:hover, .stepper-controls button:hover:not(:disabled) { background: var(--bg-hover); }
+  .controls button, .stepper-controls button, .sim-actions button { font-size: .85rem; padding: .35rem .85rem; min-height: 2.4rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--fg); cursor: pointer; }
+  .controls button:hover, .stepper-controls button:hover:not(:disabled), .sim-actions button:hover { background: var(--bg-hover); }
   /* Audience: larger text and targets for children and seniors (references/audience.md) */
   html[data-audience~="child"], html[data-audience~="senior"] { font-size: 112.5%; }
   html[data-audience~="child"] body, html[data-audience~="senior"] body { font-size: 19px; line-height: 1.85; }
@@ -146,7 +146,7 @@
 
   /* Glossary + tooltip */
   .term { border-bottom: 1.5px dotted var(--accent); cursor: help; }
-  #tip { position: fixed; z-index: 60; max-width: 20rem; padding: .5rem .75rem; border-radius: 8px; background: var(--fg); color: var(--bg); font-size: .85rem; line-height: 1.5; pointer-events: none; opacity: 0; transition: opacity .08s; box-shadow: var(--shadow); }
+  #tip { position: fixed; z-index: 60; max-width: 20rem; padding: .5rem .75rem; border-radius: var(--radius-sm); background: var(--fg); color: var(--bg); font-size: .85rem; line-height: 1.5; pointer-events: none; opacity: 0; transition: opacity .08s; box-shadow: var(--shadow); }
   #tip.show { opacity: 1; }
 
   body:not(.level-expert) [data-level="expert"] { display: none; }
@@ -186,7 +186,7 @@
   .datatable-wrapper .datatable-top > div, .datatable-wrapper .datatable-top > nav, .datatable-wrapper .datatable-bottom > div, .datatable-wrapper .datatable-bottom > nav { float: none; }
   .datatable-wrapper .datatable-search, .datatable-wrapper .datatable-search-label { display: block; }
   .datatable-wrapper .datatable-top::after, .datatable-wrapper .datatable-bottom::after { content: none; }
-  .datatable-wrapper .datatable-input { font: inherit; font-size: .9rem; padding: .45rem .75rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--fg); width: 100%; max-width: 22rem; box-sizing: border-box; }
+  .datatable-wrapper .datatable-input { font: inherit; font-size: .9rem; padding: .45rem .75rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--fg); width: 100%; max-width: 22rem; box-sizing: border-box; }
   .datatable-wrapper .datatable-info { color: var(--fg-soft); font-size: .85rem; margin: 0; }
   .datatable-wrapper .datatable-sorter { color: inherit; font-weight: 700; padding-right: 1.1rem; }
   .datatable-wrapper .datatable-sorter::before { border-top-color: var(--fg-soft); }
@@ -206,14 +206,15 @@
   figure .chart-data { margin-top: .8rem; font-size: .9rem; }
   figure.chart-fallback .chart-box { display: none; }
   pre.mermaid { margin: 0; padding: 0; background: none; border: 0; text-align: center; font-family: var(--font); overflow-x: auto; }
-  pre.mermaid:not([data-processed="true"]) { text-align: left; font-family: ui-monospace, Menlo, monospace; font-size: .8rem; color: var(--fg-soft); background: var(--bg-muted); padding: .75rem; border-radius: 8px; white-space: pre-wrap; }
+  pre.mermaid:not([data-processed="true"]) { text-align: left; font-family: ui-monospace, Menlo, monospace; font-size: .8rem; color: var(--fg-soft); background: var(--bg-muted); padding: .75rem; border-radius: var(--radius-sm); white-space: pre-wrap; }
   pre.mermaid svg { max-width: 100%; height: auto; }
   pre.mermaid g.node { cursor: pointer; transition: opacity .15s; }
   pre.mermaid g.edge, pre.mermaid g.edgeLabel { transition: opacity .15s; }
-  pre.mermaid g.node.accent rect, pre.mermaid g.node.accent polygon, pre.mermaid g.node.accent circle, pre.mermaid g.node.accent path { stroke: var(--accent-fill); stroke-width: 2.5px; fill: var(--accent-soft); }
+  /* Key node: accent at rest. While another node is hovered or pinned it steps back, so only one thing looks highlighted. */
+  pre.mermaid svg:not(:has(.is-linked, .nb-self)) g.node.accent :is(rect, polygon, circle, path) { stroke: var(--accent-fill); stroke-width: 2.5px; fill: var(--accent-soft); }
   pre.mermaid g.node.accent text { font-weight: 700; }
   pre.mermaid .nb-off { opacity: .18; }
-  pre.mermaid g.node.nb-on rect, pre.mermaid g.node.nb-on polygon, pre.mermaid g.node.nb-on circle, pre.mermaid g.node.is-linked rect, pre.mermaid g.node.is-linked polygon { stroke: var(--accent-fill); stroke-width: 2.5px; }
+  pre.mermaid g.node.nb-self rect, pre.mermaid g.node.nb-self polygon, pre.mermaid g.node.nb-self circle, pre.mermaid g.node.is-linked rect, pre.mermaid g.node.is-linked polygon { stroke: var(--accent-fill); stroke-width: 2.5px; }
   pre.mermaid g.node.is-linked rect, pre.mermaid g.node.is-linked polygon, pre.mermaid g.node.is-linked circle { fill: var(--accent-soft); }
   pre.mermaid g.edge.nb-on path:not(.marker) { stroke: var(--accent-fill); stroke-width: 2.5px; }
   pre.mermaid g.edge.nb-on path.marker { fill: var(--accent-fill); }
@@ -222,19 +223,81 @@
   .stepper-controls { display: flex; align-items: center; gap: .5rem; margin: .9rem 0 .6rem; flex-wrap: wrap; }
   .stepper-pos { font-size: .85rem; color: var(--fg-soft); min-width: 3.5rem; text-align: center; }
   .stepper [data-step] { transition: opacity .25s; }
+  .stepper g.node rect, .stepper g.node polygon, .stepper g.node circle { transition: stroke .3s, stroke-width .3s; }
   .stepper .step-off { opacity: .3; }
-  .stepper g.node.step-current rect, .stepper g.node.step-current polygon, .stepper g.node.step-current circle { stroke: var(--accent-fill); stroke-width: 3px; }
+  .stepper:not(.has-mark) g.node.step-current rect, .stepper:not(.has-mark) g.node.step-current polygon, .stepper:not(.has-mark) g.node.step-current circle { stroke: var(--accent-fill); stroke-width: 3px; }
+  /* Sliding highlight: one outline that glides from the previous step to the current one (JS positions it over the node) */
+  .stepper { position: relative; }
+  pre.mermaid g.node { cursor: default; }
+  pre.mermaid g.node[data-link], .stepper pre.mermaid g.node[data-step], .stepper > [data-step] { cursor: pointer; }
+  /* Diagram nodes are focusable for keyboard users; drop the browser's ring on mouse clicks, and on the current step where the sliding outline already marks it */
+  pre.mermaid :focus:not(:focus-visible), .stepper.has-mark g.node.step-current:focus { outline: none; }
+  .step-mark.on-svg { border-radius: 4px; }
+  .step-mark { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; border: 3px solid var(--accent-fill); border-radius: var(--radius-sm); opacity: 0; transition: transform .4s cubic-bezier(.2, .8, .2, 1), width .4s cubic-bezier(.2, .8, .2, 1), height .4s cubic-bezier(.2, .8, .2, 1), opacity .2s; }
   .stepper-caption p { display: none; margin: 0; padding: .75rem 1rem; background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius); }
   .stepper-caption p.on { display: block; }
   .stepper.show-all .stepper-caption p { display: block; margin-bottom: .5rem; }
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  /* ===== Simulator: figure.sim (controls → compute function → outputs; scenario table = presets + static view) ===== */
+  figure.sim .sim-body { display: grid; gap: 1rem 1.5rem; grid-template-columns: minmax(0, 1fr); margin-bottom: 1rem; }
+  @media (min-width: 760px) { figure.sim .sim-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } }
+  .sim-controls { position: relative; display: grid; gap: 1rem; align-content: start; }
+  .sim-controls label, .sim-controls fieldset { display: grid; gap: .35rem; font-size: .92rem; color: var(--fg-soft); margin: 0; }
+  .sim-controls fieldset { border: 0; padding: 0; }
+  .sim-controls label > span:first-child, .sim-controls legend { display: flex; justify-content: space-between; gap: .5rem; padding: 0; }
+  .sim-controls output { color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sim-controls input[type="range"] { width: 100%; min-height: 2rem; accent-color: var(--accent-fill); }
+  .sim-controls select, .sim-controls input[type="number"] { font: inherit; padding: .45rem .7rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--fg); }
+  .sim-controls .sim-choice { display: flex; flex-wrap: wrap; gap: .4rem .9rem; color: var(--fg); }
+  .sim-controls .sim-choice label { display: inline-flex; align-items: center; gap: .35rem; font-size: .92rem; color: var(--fg); }
+  .sim-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .sim-result { background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1.1rem; align-self: start; }
+  .sim-result [data-sim-out] { font-variant-numeric: tabular-nums; }
+  .sim-big { font-size: 1.9rem; font-weight: 800; line-height: 1.2; color: var(--fg); }
+  .sim-meter { height: .65rem; background: var(--bg-muted); border-radius: 999px; overflow: hidden; margin: .6rem 0; }
+  .sim-meter > [data-sim-bar] { display: block; height: 100%; width: 0; background: var(--accent-fill); border-radius: 999px; transition: width .2s; }
+  .sim-result p { margin: .4rem 0 0; }
+  table.data tr[data-sim-preset] { cursor: pointer; }
+  table.data tr[data-sim-preset].is-current td { background: var(--accent-soft); }
+  table.data tr[data-sim-preset].is-current td:first-child { box-shadow: inset 3px 0 0 var(--accent-fill); }
+  /* Step simulator: controller (step list + prev/next) | stage (preview that changes per step) */
+  @media (min-width: 760px) { figure.sim-steps .sim-body { grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr); } }
+  @media (max-width: 759px) { figure.sim-steps .sim-stage { order: -1; } }
+  .sim-count { font-size: .85rem; color: var(--fg-soft); min-width: 3rem; text-align: center; font-variant-numeric: tabular-nums; align-self: center; }
+  .sim-actions button:disabled { opacity: .4; cursor: default; }
+  .sim-steplist { list-style: none; counter-reset: simstep; margin: 0; padding: 0; display: grid; gap: .4rem; }
+  .sim-steplist > li { counter-increment: simstep; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .6rem; align-items: start; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--fg-soft); font-size: .92rem; line-height: 1.5; cursor: pointer; position: relative; z-index: 1; transition: color .3s, border-color .3s, background-color .2s; }
+  .sim-steplist > li::before { content: counter(simstep); width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--bg-muted); color: var(--fg); font-weight: 700; font-size: .8rem; transition: background-color .3s, color .3s; }
+  .sim-steplist > li:hover { background: var(--bg-hover); }
+  .sim-steplist > li.is-current { border-color: var(--accent-fill); background: var(--accent-soft); color: var(--fg); }
+  .sim-steplist > li.is-current::before { background: var(--accent-fill); color: #fff; }
+  /* Sliding highlight: one box that glides to the current step (JS positions it; the li keeps a static highlight without JS and in print) */
+  .sim-mark { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; border: 1px solid var(--accent-fill); background: var(--accent-soft); border-radius: var(--radius-sm); transition: transform .35s cubic-bezier(.2, .8, .2, 1), width .35s cubic-bezier(.2, .8, .2, 1), height .35s cubic-bezier(.2, .8, .2, 1), opacity .2s; }
+  .sim-steplist.has-mark > li.is-current { background: transparent; border-color: transparent; }
+  .sim-stage { background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; display: grid; gap: .9rem; align-content: start; }
+  .sim-scene { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: .6rem; }
+  .sim-node { display: grid; align-content: start; gap: .4rem; min-height: 5.5rem; padding: .6rem .7rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--fg); font-size: .9rem; transition: border-color .3s, box-shadow .3s, background-color .3s; }
+  .sim-node > b { font-size: .85rem; }
+  @media (max-width: 480px) { .sim-scene { grid-template-columns: minmax(0, 1fr); } .sim-node { display: flex; flex-wrap: wrap; align-items: center; min-height: 0; } .sim-node > b { flex: 0 0 6.5rem; } }
+  .sim-node.is-hot, .sim-token.is-hot { border-color: var(--accent-fill); box-shadow: 0 0 0 2px var(--accent-fill); }
+  .sim-token { justify-self: start; padding: .15rem .55rem; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg-muted); color: var(--fg); font-size: .82rem; transition: border-color .3s, box-shadow .3s; }
+  .sim-caption { margin: 0; color: var(--fg); }
+  .sim-stage [data-sim-at] { animation: sim-in .25s ease-out; }
+  .sim-stage .sim-off { display: none; }
+  svg .sim-off { display: none; }
+  @keyframes sim-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .sim-stage [data-sim-at] { animation: none; } }
   @media print {
     :root, [data-theme] { --bg: #fff; --bg-soft: #fff; --bg-muted: #f0f0f3; --fg: #000; --fg-soft: #333; }
     #theme-toggle, nav#toc, .controls, .stepper-controls, #tip, .datatable-top, .datatable-bottom { display: none !important; }
     body:not(.level-expert) [data-level="expert"] { display: block; }
     .stepper .step-off { opacity: 1; }
+    .step-mark { display: none; }
     .stepper-caption p { display: block; }
+    .sim-controls, .sim-actions { display: none; }
+    figure.sim-steps .sim-controls { display: block; }
+    .sim-mark { display: none; }
     .layout { display: block; padding-top: 0; }
     figure, table.data, .kpi { break-inside: avoid; }
   }
@@ -308,6 +371,52 @@ flowchart LR
         </figure>
       </section>
 
+      <!-- Simulator: use when the answer depends on an input the reader should try. The scenario table is the static view,
+           the presets (click a row), and a self-check: each [data-sim-expect] cell must match what the function returns. -->
+      <section>
+        <h2 id="try">Every 10 points of hit rate saves about 38 ms</h2>
+        <figure class="sim" id="sim-hit">
+          <div class="fig-title">Move the hit rate and watch the average load time</div>
+          <div class="fig-sub">Average = hit rate × 40 ms + misses × 420 ms</div>
+          <div class="sim-body">
+            <div class="sim-controls">
+              <label><span>Cache hit rate <output data-sim-show="hit"></output></span>
+                <input type="range" data-sim="hit" data-unit="%" data-sim-play="500" min="0" max="100" step="5" value="85"></label>
+            </div>
+            <div class="sim-result" aria-live="polite">
+              <div class="k-label">Average load time</div>
+              <div class="sim-big"><span data-sim-out="avg" data-unit=" ms"></span></div>
+              <div class="sim-meter" aria-hidden="true"><span data-sim-bar="bar"></span></div>
+              <p data-sim-out="note"></p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data">
+              <caption>Key cases (click a row to try it)</caption>
+              <thead><tr><th class="num">Hit rate (%)</th><th class="num">Average load (ms)</th><th>What it means</th></tr></thead>
+              <tbody>
+                <tr data-sim-preset='{"hit":0}'><td class="num">0</td><td class="num" data-sim-expect="avg">420</td><td>No cache: every request goes to the server</td></tr>
+                <tr data-sim-preset='{"hit":50}'><td class="num">50</td><td class="num" data-sim-expect="avg">230</td><td>Half the requests still pay the server cost</td></tr>
+                <tr data-sim-preset='{"hit":85}'><td class="num">85</td><td class="num" data-sim-expect="avg">97</td><td>Today's product pages</td></tr>
+                <tr data-sim-preset='{"hit":100}'><td class="num">100</td><td class="num" data-sim-expect="avg">40</td><td>Best case: the cache answers everything</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </figure>
+        <script>
+          (window.easyhaeSims = window.easyhaeSims || []).push(["sim-hit", function (v) {
+            var h = v.hit / 100, avg = Math.round(h * 40 + (1 - h) * 420);
+            return {
+              avg: avg,
+              bar: avg / 420 * 100,
+              note: h >= 0.5 ? "Most requests stop at the cache, so the slow server path matters less."
+                             : "Most requests still go to the server, so pages stay slow.",
+              link: h >= 0.5 ? "cache" : "server"
+            };
+          }]);
+        </script>
+      </section>
+
       <section>
         <h2 id="pages">Product pages benefit most; checkout barely uses the cache</h2>
         <div class="table-wrap">
@@ -339,6 +448,49 @@ flowchart LR
         </figure>
       </section>
 
+      <!-- Step simulator: use when each step changes the state of things (what is where, what holds what) and seeing that change is the point.
+           Left: the step list (the static view, also clickable). Right: the stage; data-sim-at / data-sim-hot decide what shows at each step. -->
+      <section>
+        <h2 id="fill">The first visit fills the cache; the next one is served from it</h2>
+        <figure class="sim sim-steps" id="sim-fill" data-sim-play="1600">
+          <div class="fig-title">Follow one product through the cache, step by step</div>
+          <div class="fig-sub">Click a step or use Previous / Next</div>
+          <div class="sim-body">
+            <div class="sim-controls">
+              <ol class="sim-steplist">
+                <li>A visitor opens product #42. The cache is still empty.</li>
+                <li>The cache has no copy, so the request goes on to the server, which reads the database.</li>
+                <li>The server sends the page back and stores a copy in the cache.</li>
+                <li>The next visitor asks for #42, and the cache answers right away.</li>
+              </ol>
+            </div>
+            <div class="sim-stage" aria-live="polite">
+              <div class="sim-scene">
+                <div class="sim-node" data-sim-hot="1,3-4"><b>Browser</b>
+                  <span class="sim-token" data-sim-key="req" data-sim-at="1">request #42</span>
+                  <span class="sim-token" data-sim-key="req" data-sim-at="3">page #42</span>
+                  <span class="sim-token" data-sim-key="req" data-sim-at="4">page #42 from cache</span>
+                </div>
+                <div class="sim-node" data-sim-hot="2-4"><b>Cache</b>
+                  <span class="sim-token" data-sim-key="slot" data-sim-at="-2">empty</span>
+                  <span class="sim-token is-hot" data-sim-key="slot" data-sim-at="3-">copy of #42</span>
+                </div>
+                <div class="sim-node" data-sim-hot="2"><b>Server + DB</b>
+                  <span class="sim-token" data-sim-at="1,3-">idle</span>
+                  <span class="sim-token" data-sim-key="req" data-sim-at="2">reading #42</span>
+                </div>
+              </div>
+              <p class="sim-caption">Visitor waits <strong data-sim-out="wait" data-unit=" ms"></strong> <span data-sim-out="phase"></span></p>
+            </div>
+          </div>
+        </figure>
+        <script>
+          (window.easyhaeSims = window.easyhaeSims || []).push(["sim-fill", function (v) {
+            return { wait: [0, 420, 420, 40][v.step - 1], phase: v.step < 3 ? "so far" : "in total", link: v.step === 2 || v.step === 3 ? "server" : "cache" };
+          }]);
+        </script>
+      </section>
+
       <section>
         <h2 id="faq">Common questions</h2>
         <details><summary>Can customers see an old price? Only for a moment after a failed clear.</summary>
@@ -363,8 +515,8 @@ flowchart LR
   "use strict";
   var ko = (document.documentElement.lang || "").toLowerCase().indexOf("ko") === 0;
   var T = ko
-    ? { basic: "기본 설명", expert: "자세히", search: "표에서 찾기", prev: "이전", next: "다음", all: "전체 보기", toc: "목차", light: "라이트", dark: "다크", noRows: "찾는 행이 없습니다", info: "{rows}개 행", chartOff: "차트를 불러오지 못해 데이터 표로 보여 줍니다." }
-    : { basic: "Basic", expert: "Expert", search: "Search table", prev: "Previous", next: "Next", all: "Show all", toc: "Contents", light: "Light", dark: "Dark", noRows: "No matching rows", info: "{rows} rows", chartOff: "Chart library unavailable; showing the data table instead." };
+    ? { basic: "기본 설명", expert: "자세히", search: "표에서 찾기", prev: "이전", next: "다음", all: "전체 보기", toc: "목차", light: "라이트", dark: "다크", noRows: "찾는 행이 없습니다", info: "{rows}개 행", chartOff: "차트를 불러오지 못해 데이터 표로 보여 줍니다.", play: "▶ 재생", pause: "❚❚ 멈춤", reset: "처음 값으로", restart: "처음 단계로" }
+    : { basic: "Basic", expert: "Expert", search: "Search table", prev: "Previous", next: "Next", all: "Show all", toc: "Contents", light: "Light", dark: "Dark", noRows: "No matching rows", info: "{rows} rows", chartOff: "Chart library unavailable; showing the data table instead.", play: "▶ Play", pause: "❚❚ Pause", reset: "Reset", restart: "Start over" };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var css = function (name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); };
   var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -412,7 +564,8 @@ flowchart LR
     $$("[data-link]").forEach(function (el) {
       var on = key && el.getAttribute("data-link") === key;
       el.classList.toggle("is-linked", !!on);
-      el.classList.toggle("is-dimmed", !!key && !on);
+      // Inside a diagram, fading is left to the connection highlight (connected nodes stay visible).
+      el.classList.toggle("is-dimmed", !!key && !on && !(el instanceof SVGElement));
     });
   }
   function linkTarget(e) { return e.target.closest && e.target.closest("[data-link]"); }
@@ -453,6 +606,27 @@ flowchart LR
   }
 
   /* ---------- Stepper (works on plain elements and on Mermaid nodes after render) ---------- */
+  // One outline glides to the current step (a Mermaid node or any [data-step] element) instead of jumping.
+  function stepMark(box, target) {
+    var mark = box._mark;
+    if (!mark) {
+      mark = box._mark = document.createElement("span"); mark.className = "step-mark"; mark.setAttribute("aria-hidden", "true");
+      box.appendChild(mark);
+      var again = function () { stepMark(box, box._markTarget); };
+      if (window.ResizeObserver) new ResizeObserver(again).observe(box);
+      box.addEventListener("scroll", again, true);
+    }
+    box._markTarget = target;
+    var r = target && target.getBoundingClientRect();
+    if (!r || !r.width) { mark.style.opacity = "0"; box.classList.remove("has-mark"); mark._placed = false; return; }
+    var b = box.getBoundingClientRect(), pad = 4, first = !mark._placed;
+    if (first) mark.style.transition = "none";
+    mark.style.transform = "translate(" + (r.left - b.left - pad) + "px," + (r.top - b.top - pad) + "px)";
+    mark.style.width = (r.width + pad * 2) + "px"; mark.style.height = (r.height + pad * 2) + "px";
+    mark.classList.toggle("on-svg", target instanceof SVGElement);
+    mark.style.opacity = "1"; box.classList.add("has-mark"); mark._placed = true;
+    if (first) { void mark.offsetWidth; mark.style.transition = ""; }
+  }
   $$(".stepper").forEach(function (box) {
     var cur = 1, all = false;
     var bar = document.createElement("div"); bar.className = "stepper-controls";
@@ -476,12 +650,22 @@ flowchart LR
       prev.disabled = all || cur === 1; next.disabled = all || cur === max;
       allBtn.setAttribute("aria-pressed", String(all));
       box._max = max;
+      var current = items.filter(function (el) { return el.classList.contains("step-current"); });
+      // Mermaid also tags edges and edge labels with steps; the outline belongs on the node.
+      stepMark(box, all ? null : current.filter(function (el) { return el.matches("g.node"); })[0] || current[0]);
     }
     prev.onclick = function () { if (cur > 1) { cur--; render(); } };
     next.onclick = function () { if (cur < (box._max || 1)) { cur++; render(); } };
     allBtn.onclick = function () { all = !all; render(); };
     box._stepRender = render;
     box._goTo = function (n) { all = false; cur = n; render(); };
+    // Clicking (or Enter/Space on) a step's node or element jumps to that step.
+    function stepHit(e) { var el = e.target.closest && e.target.closest("[data-step]"); return el && box.contains(el) && !el.closest(".stepper-caption") ? el : null; }
+    box.addEventListener("click", function (e) { var el = stepHit(e); if (el) box._goTo(+el.getAttribute("data-step")); });
+    box.addEventListener("keydown", function (e) {
+      var el = (e.key === "Enter" || e.key === " ") && stepHit(e);
+      if (el && !el.hasAttribute("data-link")) { e.preventDefault(); box._goTo(+el.getAttribute("data-step")); }
+    });
     render();
   });
   document.addEventListener("easyhae:rendered", function () { $$(".stepper").forEach(function (b) { if (b._stepRender) b._stepRender(); }); });
@@ -619,7 +803,7 @@ flowchart LR
     edges.forEach(function (e) { var m = /^e:(.+)>(.+)$/.exec(e.getAttribute("data-ast") || ""); if (m) ends[e.getAttribute("data-id")] = [m[1], m[2]]; });
     nodes.forEach(function (n) {
       var id = n.getAttribute("data-id"); if (!id) return;
-      n.setAttribute("tabindex", "0");
+      if (links[id] || tips[id] || steps[id] != null) n.setAttribute("tabindex", "0");
       if (links[id]) n.setAttribute("data-link", links[id]);
       if (tips[id]) n.setAttribute("data-tip", tips[id]);
       if (steps[id] != null) n.setAttribute("data-step", steps[id]);
@@ -635,13 +819,16 @@ flowchart LR
     }
     function highlight(id) {
       var on = id ? neighbors(id) : null;
-      nodes.forEach(function (n) { var k = "n:" + n.getAttribute("data-id"); n.classList.toggle("nb-on", !!on && !!on[k]); n.classList.toggle("nb-off", !!on && !on[k]); });
+      nodes.forEach(function (n) { var k = "n:" + n.getAttribute("data-id"); n.classList.toggle("nb-self", !!id && n.getAttribute("data-id") === id); n.classList.toggle("nb-on", !!on && !!on[k]); n.classList.toggle("nb-off", !!on && !on[k]); });
       edges.concat(labels).forEach(function (e) { var k = "e:" + e.getAttribute("data-id"); e.classList.toggle("nb-on", !!on && !!on[k]); e.classList.toggle("nb-off", !!on && !on[k]); });
     }
     if (!pre.closest(".stepper")) {
-      svg.addEventListener("mouseover", function (e) { var n = e.target.closest("g.node"); if (n) highlight(n.getAttribute("data-id")); });
+      // Only linked nodes react; a node with no link has nothing to connect to, so hovering it shows nothing.
+      var linkedNode = function (e) { var n = e.target.closest("g.node"); return n && n.hasAttribute("data-link") ? n : null; };
+      // While a link is pinned (clicked), hovering doesn't start another highlight, same as the text links.
+      svg.addEventListener("mouseover", function (e) { if (pinned) return; var n = linkedNode(e); highlight(n ? n.getAttribute("data-id") : null); });
       svg.addEventListener("mouseleave", function () { highlight(null); });
-      svg.addEventListener("focusin", function (e) { var n = e.target.closest("g.node"); if (n) highlight(n.getAttribute("data-id")); });
+      svg.addEventListener("focusin", function (e) { if (pinned) return; var n = linkedNode(e); highlight(n ? n.getAttribute("data-id") : null); });
       svg.addEventListener("focusout", function () { highlight(null); });
     }
   }
@@ -665,6 +852,233 @@ flowchart LR
     }).catch(function (err) { console.error("Mermaid failed to load:", err); /* source text stays visible */ });
   }
 
+  /* ---------- Simulator: <figure class="sim" id> + a compute function registered by the page ----------
+     Page code:  (window.easyhaeSims = window.easyhaeSims || []).push(["sim-id", function (v) { return { out: … }; }]);
+     v holds every [data-sim] control value (range/number → number, checkbox → boolean, others → string).
+     Returned keys fill [data-sim-out="key"] (text) and [data-sim-bar="key"] (width %, 0–100).
+     Special keys: chart {labels?, series:[{data}]} updates the figure's Chart.js chart; link "key" drives linked highlight. */
+  var sims = {}, simsBooted = false;
+  function simFmt(x) { return typeof x === "number" ? (Math.round(x * 100) / 100).toLocaleString() : String(x); }
+  function simValues(fig) {
+    var v = {};
+    $$("[data-sim]", fig).forEach(function (el) {
+      var k = el.getAttribute("data-sim");
+      if (el.type === "checkbox") v[k] = el.checked;
+      else if (el.type === "radio") { if (el.checked) v[k] = el.value; }
+      else v[k] = (el.type === "range" || el.type === "number") ? +el.value : el.value;
+    });
+    return v;
+  }
+  function simSet(fig, values) {
+    Object.keys(values).forEach(function (k) {
+      $$('[data-sim="' + k + '"]', fig).forEach(function (el) {
+        if (el.type === "checkbox") el.checked = !!values[k];
+        else if (el.type === "radio") el.checked = String(el.value) === String(values[k]);
+        else el.value = values[k];
+      });
+    });
+  }
+  function simPreset(el) {
+    try { return JSON.parse(el.getAttribute("data-sim-preset")); }
+    catch (e) { console.error("Simulator preset is not valid JSON:", el.getAttribute("data-sim-preset")); return null; }
+  }
+  /* Step simulator (figure.sim.sim-steps): an <ol class="sim-steplist"> in .sim-controls, a .sim-stage preview.
+     In the stage, data-sim-at="2" shows an element only at step 2 ("2-" from 2 on, "-2" up to 2, "2-3", "1,3");
+     data-sim-hot uses the same syntax to emphasize an element. A compute function is optional (v.step = current step). */
+  function simInSteps(spec, n) {
+    return String(spec).split(",").some(function (part) {
+      var m = part.trim().match(/^(\d*)\s*-\s*(\d*)$/);
+      if (m) return n >= (m[1] ? +m[1] : -Infinity) && n <= (m[2] ? +m[2] : Infinity);
+      return +part === n;
+    });
+  }
+  function simVisible(el) { return el.getClientRects().length > 0; }
+  function simStage(fig, n) {
+    // Elements sharing a data-sim-key are one object: record where it is now, then glide it to where it shows next (FLIP).
+    var animate = fig._simShown && !reduceMotion && Element.prototype.animate, before = {}, wasOn = [];
+    if (animate) $$("[data-sim-key]", fig).forEach(function (el) {
+      if (simVisible(el)) { before[el.getAttribute("data-sim-key")] = el.getBoundingClientRect(); wasOn.push(el); }
+    });
+    $$("[data-sim-at]", fig).forEach(function (el) { el.classList.toggle("sim-off", !simInSteps(el.getAttribute("data-sim-at"), n)); });
+    if (animate) $$("[data-sim-key]", fig).forEach(function (el) {
+      if (!simVisible(el)) return;
+      var r0 = before[el.getAttribute("data-sim-key")], r1 = el.getBoundingClientRect();
+      if (!r0) { if (wasOn.indexOf(el) < 0) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: "ease-out" }); return; }
+      var dx = r0.left - r1.left, dy = r0.top - r1.top;
+      if (wasOn.indexOf(el) >= 0 && Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      el.animate([{ transform: "translate(" + dx + "px," + dy + "px)", opacity: .55 }, { transform: "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    });
+    fig._simShown = true;
+    $$("[data-sim-hot]", fig).forEach(function (el) { el.classList.toggle("is-hot", simInSteps(el.getAttribute("data-sim-hot"), n)); });
+    $$(".sim-steplist > li", fig).forEach(function (li, i) { if (i + 1 === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+    var s = fig.querySelector('[data-sim="step"]'), max = s ? +s.max : n;
+    $$(".sim-count", fig).forEach(function (el) { el.textContent = n + " / " + max; });
+    $$(".sim-prev", fig).forEach(function (b) { b.disabled = n <= 1; });
+    $$(".sim-next", fig).forEach(function (b) { b.disabled = n >= max; });
+  }
+  // One highlight box that glides to the current step instead of jumping.
+  function simMark(fig) {
+    var list = fig.querySelector(".sim-steplist"); if (!list || !list.parentElement) return;
+    var box = list.parentElement, mark = box.querySelector(":scope > .sim-mark"), fresh = !mark;
+    if (fresh) {
+      mark = document.createElement("span"); mark.className = "sim-mark"; mark.setAttribute("aria-hidden", "true");
+      box.insertBefore(mark, list); list.classList.add("has-mark");
+      if (window.ResizeObserver) new ResizeObserver(function () { simMark(fig); }).observe(list);
+    }
+    var li = list.querySelector(":scope > li.is-current");
+    if (!li) { mark.style.opacity = "0"; return; }
+    if (fresh) mark.style.transition = "none";
+    mark.style.opacity = "1";
+    mark.style.transform = "translate(" + li.offsetLeft + "px," + li.offsetTop + "px)";
+    mark.style.width = li.offsetWidth + "px"; mark.style.height = li.offsetHeight + "px";
+    if (fresh) { void mark.offsetWidth; mark.style.transition = ""; }
+  }
+  // Numbers count to their new value instead of jumping, so the reader sees which way and how far they moved.
+  function simTween(el, to, unit) {
+    var from = el._simNow;
+    cancelAnimationFrame(el._simRaf);
+    if (reduceMotion || typeof from !== "number" || from === to) { el._simNow = to; el.textContent = simFmt(to) + unit; return; }
+    var t0 = performance.now(), whole = Number.isInteger(from) && Number.isInteger(to);
+    (function tick(t) {
+      var k = Math.min(1, (t - t0) / 350), x = from + (to - from) * (1 - Math.pow(1 - k, 3));
+      el._simNow = k < 1 ? x : to;
+      el.textContent = simFmt(k < 1 && whole ? Math.round(x) : el._simNow) + unit;
+      if (k < 1) el._simRaf = requestAnimationFrame(tick);
+    })(t0);
+  }
+  function simStepsSetup(fig) {
+    var items = $$(".sim-steplist > li", fig);
+    items.forEach(function (li, i) { if (!li.hasAttribute("data-sim-preset")) li.setAttribute("data-sim-preset", JSON.stringify({ step: i + 1 })); });
+    if (fig.querySelector('[data-sim="step"]')) return;
+    var r = document.createElement("input");
+    r.type = "range"; r.hidden = true; r.setAttribute("data-sim", "step");
+    r.min = 1; r.max = Math.max(1, items.length); r.step = 1;
+    r.value = Math.min(+r.max, Math.max(1, +fig.getAttribute("data-start") || 1));
+    if (fig.hasAttribute("data-sim-play")) r.setAttribute("data-sim-play", fig.getAttribute("data-sim-play"));
+    (fig.querySelector(".sim-controls") || fig).appendChild(r);
+  }
+  function simRun(fig, fromUser) {
+    var fn = sims[fig.id], steps = fig.classList.contains("sim-steps");
+    if (!fn && !steps) return;
+    var v = simValues(fig), out = {};
+    if (fn) { try { out = fn(v) || {}; } catch (e) { console.error("Simulator " + fig.id + ":", e); return; } }
+    if (steps) simStage(fig, v.step);
+    $$("[data-sim-show]", fig).forEach(function (o) {
+      var k = o.getAttribute("data-sim-show"), src = fig.querySelector('[data-sim="' + k + '"]');
+      o.textContent = simFmt(v[k]) + ((src && src.getAttribute("data-unit")) || "");
+    });
+    Object.keys(out).forEach(function (k) {
+      if (k === "chart" || k === "link") return;
+      $$('[data-sim-out="' + k + '"]', fig).forEach(function (el) {
+        var unit = el.getAttribute("data-unit") || "";
+        if (typeof out[k] === "number") simTween(el, out[k], unit); else { el._simNow = undefined; el.textContent = simFmt(out[k]) + unit; }
+      });
+      $$('[data-sim-bar="' + k + '"]', fig).forEach(function (el) { el.style.width = Math.max(0, Math.min(100, +out[k] || 0)) + "%"; });
+    });
+    if (out.chart && window.Chart) {
+      var c = fig.querySelector("canvas[data-chart]"), ch = c && window.Chart.getChart(c);
+      if (ch) {
+        if (out.chart.labels) ch.data.labels = out.chart.labels;
+        (out.chart.series || []).forEach(function (s, i) { if (ch.data.datasets[i]) ch.data.datasets[i].data = s.data || s; });
+        ch.update(reduceMotion ? "none" : undefined);
+      }
+    }
+    if (fromUser && "link" in out && !pinned) applyLink(out.link || null);
+    $$("[data-sim-preset]", fig).forEach(function (el) {
+      var p = simPreset(el); if (!p) return;
+      el.classList.toggle("is-current", Object.keys(p).every(function (k) { return String(v[k]) === String(p[k]); }));
+    });
+    if (steps) simMark(fig);
+  }
+  // Self-check: every scenario row must reproduce the values written in its [data-sim-expect] cells.
+  function simCheck(fig, defaults) {
+    var fn = sims[fig.id]; if (!fn) return;
+    $$("tr[data-sim-preset]", fig).forEach(function (tr) {
+      var p = simPreset(tr); if (!p) return;
+      var v = {};
+      Object.keys(defaults).forEach(function (k) { v[k] = defaults[k]; });
+      Object.keys(p).forEach(function (k) { v[k] = p[k]; });
+      var out;
+      try { out = fn(v) || {}; } catch (e) { console.error("Simulator " + fig.id + " failed on preset " + JSON.stringify(p) + ":", e); return; }
+      $$("[data-sim-expect]", tr).forEach(function (cell) {
+        var k = cell.getAttribute("data-sim-expect"), got = out[k], want = cell.textContent.trim();
+        var ok = typeof got === "number"
+          ? Math.abs(got - parseFloat(want.replace(/[^0-9.\-]/g, ""))) <= Math.max(0.01, Math.abs(got) * 0.005)
+          : String(got).trim() === want;
+        if (!ok) console.error("Simulator " + fig.id + " scenario mismatch for " + JSON.stringify(p) + ": " + k + " table says '" + want + "', function gives '" + simFmt(got) + "'");
+      });
+    });
+  }
+  function initSim(fig) {
+    var steps = fig.classList.contains("sim-steps");
+    if (fig._simReady || !(sims[fig.id] || steps)) return;
+    fig._simReady = true;
+    if (steps) simStepsSetup(fig);
+    var defaults = simValues(fig), timer = null, playBtn = null;
+    function stopPlay() { if (timer) { clearInterval(timer); timer = null; if (playBtn) playBtn.textContent = T.play; } }
+    $$("[data-sim]", fig).forEach(function (el) {
+      el.addEventListener(el.type === "range" || el.type === "number" ? "input" : "change", function () { simRun(fig, true); });
+    });
+    $$("[data-sim-preset]", fig).forEach(function (el) {
+      if (el.tagName !== "BUTTON" && !el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+      var go = function () { var p = simPreset(el); if (p) { stopPlay(); simSet(fig, p); simRun(fig, true); } };
+      el.addEventListener("click", go);
+      el.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && el.tagName !== "BUTTON") { e.preventDefault(); go(); } });
+    });
+    var controls = fig.querySelector(".sim-controls");
+    if (controls) {
+      var bar = document.createElement("div"); bar.className = "sim-actions";
+      if (steps) {
+        var stepEl = fig.querySelector('[data-sim="step"]');
+        var move = function (d) { stopPlay(); stepEl.value = Math.min(+stepEl.max, Math.max(+stepEl.min, +stepEl.value + d)); simRun(fig, true); };
+        var prevBtn = document.createElement("button"); prevBtn.type = "button"; prevBtn.className = "sim-prev"; prevBtn.textContent = "◀ " + T.prev; prevBtn.onclick = function () { move(-1); };
+        var count = document.createElement("span"); count.className = "sim-count"; count.setAttribute("aria-live", "polite");
+        var nextBtn = document.createElement("button"); nextBtn.type = "button"; nextBtn.className = "sim-next"; nextBtn.textContent = T.next + " ▶"; nextBtn.onclick = function () { move(1); };
+        bar.appendChild(prevBtn); bar.appendChild(count); bar.appendChild(nextBtn);
+      }
+      var playEl = fig.querySelector('input[type="range"][data-sim-play]');
+      if (playEl) {
+        playBtn = document.createElement("button"); playBtn.type = "button"; playBtn.textContent = T.play;
+        playBtn.onclick = function () {
+          if (timer) { stopPlay(); return; }
+          if (+playEl.value >= +playEl.max) playEl.value = playEl.min;
+          playBtn.textContent = T.pause;
+          timer = setInterval(function () {
+            var next = +playEl.value + (+playEl.step || 1);
+            if (next > +playEl.max) { stopPlay(); return; }
+            playEl.value = next; simRun(fig, true);
+            if (next + (+playEl.step || 1) > +playEl.max) stopPlay();
+          }, +playEl.getAttribute("data-sim-play") || 600);
+        };
+        bar.appendChild(playBtn);
+      }
+      var resetBtn = document.createElement("button"); resetBtn.type = "button"; resetBtn.textContent = steps ? T.restart : T.reset;
+      resetBtn.onclick = function () { stopPlay(); simSet(fig, defaults); simRun(fig, true); };
+      bar.appendChild(resetBtn);
+      if (steps) controls.insertBefore(bar, controls.firstChild); else controls.appendChild(bar);
+    }
+    simCheck(fig, defaults);
+    simRun(fig, false);
+  }
+  function registerSim(item) {
+    if (!item || typeof item[1] !== "function") return;
+    sims[item[0]] = item[1];
+    var fig = document.getElementById(item[0]);
+    if (simsBooted && fig) initSim(fig);
+  }
+  var simQueue = window.easyhaeSims || [];
+  window.easyhaeSims = { push: registerSim };
+  function initSims() {
+    simsBooted = true;
+    simQueue.forEach(registerSim);
+    $$("figure.sim[id]").forEach(function (fig) {
+      if (!sims[fig.id] && !fig.classList.contains("sim-steps")) console.error("Simulator " + fig.id + ": no compute function registered");
+      else initSim(fig);
+    });
+    // Charts are rebuilt on theme change; put the current simulator state back on them.
+    document.addEventListener("easyhae:theme", function () { $$("figure.sim[id]").forEach(function (f) { simRun(f, false); }); });
+  }
+
   /* ---------- Print: expand collapsed details ---------- */
   window.addEventListener("beforeprint", function () { $$("details:not([open])").forEach(function (d) { d.open = true; d.setAttribute("data-print-opened", ""); }); });
   window.addEventListener("afterprint", function () { $$("details[data-print-opened]").forEach(function (d) { d.open = false; d.removeAttribute("data-print-opened"); }); });
@@ -680,7 +1094,7 @@ flowchart LR
   } else if (toc) { toc.remove(); }
 
   /* Libraries are deferred: run after they load */
-  function boot() { initTables(); initCharts(); initMermaid(); }
+  function boot() { initTables(); initCharts(); initMermaid(); initSims(); }
   if (document.readyState === "complete") boot(); else window.addEventListener("load", boot);
 })();
 </script>

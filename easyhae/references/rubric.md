@@ -66,7 +66,7 @@ You built the page, so you will be tempted to grade it kindly. Counter that:
 - **0**: Abstract throughout; bare numbers.
 
 ### F. Form fit (principles.md §4)
-- **2**: Each chunk uses the form that matches its shape. No visual for linear content. No table for 2–3 values. Nothing that needs a visual is left as prose.
+- **2**: Each chunk uses the form that matches its shape. No visual for linear content. No table for 2–3 values. Nothing that needs a visual is left as prose. A dependence on inputs that the reader must try to grasp gets a simulator; a simulator is not used for a one-way process or for 2–3 fixed values.
 - **1**: One mismatch (a list that should be a table, an unneeded diagram).
 - **0**: Several mismatches, or everything in one form.
 
@@ -89,6 +89,7 @@ You built the page, so you will be tempted to grade it kindly. Counter that:
 - **2**: The static view carries the full message. Each interaction maps to a reader intent. Nothing essential is hover-only. Applied state is visible. No anti-patterns.
 - **1**: One violation (a key fact only in a tooltip, an interaction with no clear intent).
 - **0**: The message depends on interaction, or there are several anti-patterns.
+- Simulator (interactive.md §9): cap at **1** if it has more than 3 inputs, no scenario table, defaults that show nothing meaningful, or a result with no sentence saying what it means. Step simulator: cap at **1** if it has more than 7 steps, step items that don't make sense without the preview, or a stage whose layout jumps between steps. Cap at **0** if a scenario row disagrees with the function (console mismatch error) or the key finding exists only inside the simulator.
 - A deliberately static page with no interaction scores **2** if static is right for the purpose.
 
 ### K. Accuracy

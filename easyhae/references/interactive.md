@@ -11,6 +11,7 @@ The other references assume static output. This one covers what changes when the
 6. Purpose → interaction pick
 7. Anti-patterns
 8. Checklist
+9. Simulators (what-if explorers, step simulators)
 
 ---
 
@@ -230,3 +231,72 @@ If an interaction maps to none of these, remove it.
 - [ ] Everything reachable without hover (tap, keyboard)?
 - [ ] Touch targets ≥ 44 pt?
 - [ ] No tabs splitting things that must be compared?
+
+---
+
+## 9. Simulators (what-if explorers)
+
+A simulator lets the reader change an input and watch the result change. Use it when the idea *is* the change: one static figure can show a single state, but the reader needs to see how the outcome moves with an input or a condition.
+
+### 9.1 When to use one
+| Use a simulator | Use something static instead |
+|---|---|
+| The result depends on a number the reader can vary (rate, size, count, threshold) and the *shape* of the dependence is the point (linear, cliff, diminishing returns) | Only 2–3 values matter → a scenario table or a sentence |
+| Behavior changes by situation (on/off, mode, failure case) and readers ask "what happens if…?" | One path through a flow → step-through diagram |
+| Readers hold a wrong intuition that trying values corrects (e.g. "50% hit rate halves the time") | The reader only needs the conclusion → state it in the title |
+| Readers need to find *their own* case among many combinations | Exact lookups across many records → filterable table |
+
+If you can't name the "what if" question the reader would ask, don't build one.
+
+### 9.2 Design rules
+- **One question per simulator.** Title it with the finding the reader should reach ("Every 10 points of hit rate saves about 38 ms"), not "Simulator".
+- **1–3 inputs.** Each extra control multiplies the states a reader must make sense of. Hold the others fixed and say so in `.fig-sub`.
+- **Defaults show the common or current case**, so the page makes its point before anyone touches it (§1.3).
+- **Immediate feedback** (≤ 0.1 s, §3.1): update on `input`, not on release or a "Run" button.
+- **Show the model.** Put the formula or rule in `.fig-sub` in plain words, so the result is explainable, not magic.
+- **Say what the number means.** The result box carries a sentence that changes with the state ("Most requests still go to the server…"), not just a number.
+- **Scenario table under the controls.** 3–5 key cases (extremes, the current case, the tipping point) with their results. It is the static and print view, a set of one-click presets, and a self-check: the template logs a console error when a row's `data-sim-expect` value disagrees with the function.
+- **Reset to the default** is always available (the template adds it). **Play** (sweeping one input) is optional and reader-started, never autoplay (§7).
+- **Mark the boundaries.** Clamp inputs to the range where the model holds; state what the model ignores ("ignores network latency").
+- **Deterministic model only.** Pure arithmetic or rules on the inputs; no random numbers (each try must give the same answer) and no network calls.
+
+### 9.3 Forms
+| Situation | Controls | Result |
+|---|---|---|
+| Continuous dependence | Range slider (+ Play) | Big number + meter; or a line chart whose highlighted point moves |
+| Discrete modes or conditions | Radio buttons or select | Sentence + which diagram path is active (`link`) |
+| Toggles (feature on/off, failure injected) | Checkboxes | Before/after numbers side by side |
+| Two inputs interacting | Two sliders | Number + one sentence naming which input dominates now |
+
+Prediction first (optional): ask the reader to guess before revealing (the "predict-then-reveal" row in §6). A committed guess makes the result stick, especially when it corrects a wrong intuition **(heuristic)**.
+
+Why this works: interactive simulations with immediate, visible feedback help learners build a working model of a concept (PhET; Wieman et al. 2008), and letting the reader change the numbers in an explanation turns a claim into something they can check (Victor 2011).
+
+### 9.4 Anti-patterns
+| Anti-pattern | Problem | Instead |
+|---|---|---|
+| A sandbox with many knobs | Reader doesn't know what to try; no message | One question, ≤ 3 inputs, a scenario table |
+| Blank until the reader acts | No message at first sight | Meaningful defaults |
+| Number without meaning | Reader sees a change but not why it matters | A state-dependent sentence |
+| Hidden model | Feels like magic; can't be checked | Formula or rule in plain words |
+| Key result only inside the simulator | Lost in print and for readers who never touch it | Title + scenario table carry it |
+| Simulating a one-way process | Extra UI for nothing | Step-through or numbered list |
+
+### 9.5 Step simulator (controller | preview)
+Use when a process has distinct steps **and each step changes the state of the system**: a request moving between parts, a queue filling and draining, a cache slot going from empty to filled, a lock being taken and released. A static diagram shows the parts; it can't show that the copy *appears* in the cache at step 3.
+
+| Area | Holds | Rules |
+|---|---|---|
+| Controller | Numbered step list (each item one sentence), Previous / Next, step counter, Play (optional), Start over | The list is always visible and clickable; it is also the static and print view, so each item must stand alone |
+| Preview (stage) | The same parts at every step; only their state changes | Keep the layout fixed between steps so the eye compares like with like; show what changed with emphasis (`data-sim-hot`), not by moving the layout |
+
+- **3–7 steps.** More than 7: split into stages, each with its own simulator.
+- **Change one or two things per step.** If everything changes at once, the reader can't tell what the step did.
+- **Reader-advanced.** Previous/Next first; Play is optional and stops at the last step (see the step-through row in §4.4).
+- **Show continuity.** When the same object moves or changes (a request travels to the server, a slot goes from empty to filled), mark its per-step versions with one `data-sim-key`; the template animates it from the old position or morphs it in place, so the reader sees one thing changing instead of one thing vanishing and another appearing. The step highlight slides between steps and numbers count to their new value. All motion is off under `prefers-reduced-motion`.
+- **A changing number belongs in the stage**, e.g. "Visitor waits 420 ms in total", via a compute function on `v.step`.
+- **Narrow screens**: the stage moves above the controls, and scene boxes stack vertically, so the preview and the Previous/Next buttons stay close together.
+
+Not a step simulator: a linear process where nothing visible changes except "which step" → numbered list or `figure.stepper`.
+
+Sources: Bret Victor, *Explorable Explanations* (2011), https://worrydream.com/ExplorableExplanations/ · Wieman, Adams & Perkins, "PhET: Simulations That Enhance Learning", *Science* 322 (2008).

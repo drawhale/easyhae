@@ -287,6 +287,48 @@ def lint(path):
         errors.append(f"source markers point to missing items: {missing_src}")
     if not p.lang:
         warnings.append("<html lang> not set (controls fall back to English)")
+    sims = re.findall(r'<figure\b([^>]*\bclass="[^"]*\bsim\b[^"]*"[^>]*)>(.*?)</figure>', raw, re.S)
+    info["simulators"] = len(sims)
+    for i, (attrs, body) in enumerate(sims, 1):
+        sid = (re.search(r'\bid="([^"]+)"', attrs) or [None, None])[1]
+        name = f"simulator {sid or i}"
+        if re.search(r'\bclass="[^"]*\bsim-steps\b', attrs):
+            m = re.search(r'<ol\b[^>]*\bclass="[^"]*\bsim-steplist\b[^"]*"[^>]*>(.*?)</ol>', body, re.S)
+            n = len(re.findall(r"<li\b", m.group(1))) if m else 0
+            if n < 2:
+                errors.append(f"{name}: step simulator needs an <ol class=\"sim-steplist\"> with 2+ <li> steps")
+            elif n > 7:
+                warnings.append(f"{name}: {n} steps; split into stages of 7 or fewer")
+            if "sim-stage" not in body:
+                errors.append(f"{name}: step simulator needs a .sim-stage preview area")
+            specs = re.findall(r'\bdata-sim-(?:at|hot)="([^"]*)"', body)
+            if not specs and not re.search(r'\bdata-sim-out="', body):
+                errors.append(f"{name}: the stage never changes; mark elements with data-sim-at / data-sim-hot")
+            for spec in specs:
+                if not re.fullmatch(r"\s*(\d*\s*-\s*\d*|\d+)(\s*,\s*(\d*\s*-\s*\d*|\d+))*\s*", spec):
+                    errors.append(f"{name}: bad step spec '{spec}' (use 2, 2-3, 2-, -2, 1,3)")
+                elif n and any(int(x) > n for x in re.findall(r"\d+", spec)):
+                    errors.append(f"{name}: step spec '{spec}' refers to a step beyond {n}")
+            continue
+        if not sid:
+            errors.append(f"{name}: figure.sim needs an id that matches its registered function")
+        elif not re.search(r'push\(\s*\[\s*["\']' + re.escape(sid) + r'["\']', raw):
+            errors.append(f"{name}: no compute function registered (easyhaeSims.push([\"{sid}\", fn]))")
+        inputs = sorted(set(re.findall(r'\bdata-sim="([^"]+)"', body)))
+        if not inputs:
+            errors.append(f"{name}: no [data-sim] input")
+        elif len(inputs) > 3:
+            warnings.append(f"{name}: {len(inputs)} inputs {inputs}; keep it to 3 or fewer so cause and effect stay visible")
+        if not re.search(r'\bdata-sim-(?:out|bar)="', body):
+            errors.append(f"{name}: no [data-sim-out] or [data-sim-bar] output")
+        rows = re.findall(r'<tr\b[^>]*\bdata-sim-preset=\'([^\']*)\'[^>]*>(.*?)</tr>', body, re.S)
+        for pr, _ in rows:
+            try:
+                json.loads(pr)
+            except ValueError:
+                errors.append(f"{name}: data-sim-preset is not valid JSON: {pr}")
+        if len(rows) < 2 or not all("data-sim-expect" in r for _, r in rows):
+            warnings.append(f"{name}: add a scenario table with 2+ tr[data-sim-preset] rows, each with a [data-sim-expect] cell, so the page works static and self-checks")
 
     words = len(body_text.split())
     info["words"] = words

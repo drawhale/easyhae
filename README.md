@@ -14,6 +14,7 @@ Say "이해하기 쉽게 설명해줘", "explain this simply", "ELI5", or "make 
 - **The right form for each piece**: prose for reasons, numbered lists for steps, tables for exact values, charts for trends, diagrams for structure.
 - **Light and dark themes**, switched with an icon button at the top right. The choice is remembered.
 - **Light interactivity that serves a reader intent**: term tooltips, linked highlight across text, diagram, and table, step-through diagrams, sortable and filterable tables, and a basic/expert toggle.
+- **What-if simulators when one picture isn't enough**: when a result depends on inputs or conditions ("what if the hit rate drops to 50%?"), the page gets a small simulator with 1–3 controls, a live result with a sentence explaining it, and a table of key cases. The table keeps the page readable in print and doubles as a self-check against the model. For processes where each step changes what the system looks like, a step simulator puts the step list (controller) next to a preview that redraws at each step.
 - **Readable without clicking.** The takeaway, the key numbers, and the main structure are visible statically and survive printing.
 
 ## Choosing the reader

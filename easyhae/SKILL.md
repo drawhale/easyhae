@@ -1,6 +1,6 @@
 ---
 name: easyhae
-description: Turns gathered material (notes, docs, code, data, URLs, conversation) into a single themed HTML page (light/dark, Chart.js charts, Mermaid diagrams, sortable tables) that a person can understand quickly — conclusion first, right ordering, and the right form for each piece (prose, list, table, chart, diagram), with light interactivity. Use this skill whenever the user asks to make something easy to understand or digestible, e.g. "이해하기 쉽게 설명해줘", "쉽게 풀어서 설명해줘", "알기 쉽게 정리해줘", "한눈에 보이게 정리해줘", "비전공자도 알게 설명해줘", "초보자용으로 풀어줘", "부모님도 알게 설명해줘", "대표님 보고용으로 쉽게 정리해줘", "개발자용으로 풀어줘", "explain this simply", "make this easy to understand", "ELI5", "make an explainer", or when they hand over a pile of material and want a clear explainer, overview, onboarding page, or visual summary of it — even if they don't mention HTML.
+description: Turns gathered material (notes, docs, code, data, URLs, conversation) into a single themed HTML page (light/dark, Chart.js charts, Mermaid diagrams, sortable tables, what-if simulators) that a person can understand quickly — conclusion first, right ordering, and the right form for each piece (prose, list, table, chart, diagram), with light interactivity. Use this skill whenever the user asks to make something easy to understand or digestible, e.g. "이해하기 쉽게 설명해줘", "쉽게 풀어서 설명해줘", "알기 쉽게 정리해줘", "한눈에 보이게 정리해줘", "비전공자도 알게 설명해줘", "초보자용으로 풀어줘", "부모님도 알게 설명해줘", "대표님 보고용으로 쉽게 정리해줘", "개발자용으로 풀어줘", "explain this simply", "make this easy to understand", "ELI5", "make an explainer", or when they hand over a pile of material and want a clear explainer, overview, onboarding page, or visual summary of it — even if they don't mention HTML.
 ---
 
 # easyhae — make it easy to understand
@@ -87,6 +87,8 @@ Break the content into chunks, then pick a form by the *shape* of each chunk:
 | Trend, ranking, distribution, share | Chart | `references/chart.md` |
 | Structure, flow, relationships, states | Diagram | `references/diagram.md` |
 | One headline number | KPI tile with a baseline ("+12% vs last month") | `references/chart.md` §2.12 |
+| Behavior that changes with inputs or conditions ("what if the rate doubles?", "what happens when X fails?") and that one static picture can't show | Simulator: a few controls, a live result, and a scenario table | `references/interactive.md` §9 |
+| A process where each step changes the state of things (what is where, what holds what) and seeing that change is the point | Step simulator: a step list (controller) beside a stage (preview) that redraws per step | `references/interactive.md` §9.5 |
 
 Read the reference file for each form you actually use. They contain the rules that make each form work (e.g. bar charts start at zero; tables put compared numbers in a column; diagrams label arrows with verbs).
 
@@ -96,7 +98,7 @@ Not everything needs a visual. A linear A → B → C is a numbered list, not a 
 
 The page must work **fully static**: the takeaway, the key numbers, and the main structure are visible without clicking or hovering, and survive printing or a screenshot. Most readers never hover or click.
 
-Then add interaction only where it serves a reader intent: find their own case (filter, search), check an exact value (tooltip), dig deeper (expand, drill-down), follow connections (hover-highlight), step through a process. If you cannot name the intent, leave the interaction out.
+Then add interaction only where it serves a reader intent: find their own case (filter, search), check an exact value (tooltip), dig deeper (expand, drill-down), follow connections (hover-highlight), step through a process, try "what if" (simulator). If you cannot name the intent, leave the interaction out.
 
 Read `references/interactive.md` for per-form behaviors and anti-patterns.
 
@@ -127,6 +129,8 @@ The template ships the visual system, so don't restyle it per page:
 | KPI tiles | `.kpis > .kpi` with `.k-label`, `.k-value`, `.k-delta.good` / `.k-delta.bad` |
 | Callouts | `.callout.example` / `.callout.analogy` / `.callout.warn`, each with `<span class="label">` |
 | Sources (last section) | `<section class="sources"><h2 id="sources">출처</h2><ol><li id="src-1">…</li></ol></section>`; cite with `<sup><a href="#src-1">1</a></sup>` |
+| Simulator | `<figure class="sim" id="sim-…">` with `.sim-body` > `.sim-controls` (inputs with `data-sim="key"`, optional `data-unit`, `<output data-sim-show="key">` beside each; `data-sim-play="ms"` on one range adds a Play button) and `.sim-result` (`[data-sim-out="key"]` text, `.sim-meter > [data-sim-bar="key"]` width 0–100). Below it a `table.data` (no `data-sortable`) whose rows are `<tr data-sim-preset='{"key":value}'>` with `[data-sim-expect="key"]` cells. Register the model right after the figure: `<script>(window.easyhaeSims = window.easyhaeSims \|\| []).push(["sim-…", function (v) { return {key: …}; }]);</script>` |
+| Step simulator | `<figure class="sim sim-steps" id="sim-…">` (optional `data-sim-play="ms"`, `data-start="n"`) with `.sim-body` > `.sim-controls` holding `<ol class="sim-steplist">` (one `<li>` per step: one sentence on what happens) and `.sim-stage` holding the preview (e.g. `.sim-scene > .sim-node > b + .sim-token`, or inline SVG). In the stage, `data-sim-at` shows an element only at those steps and `data-sim-hot` emphasizes it: `2`, `2-3`, `2-` (from 2), `-2` (up to 2), `1,3`. Give the elements that stand for **one object** across steps the same `data-sim-key` (e.g. a request token in Browser at step 1 and in Server at step 2): the template glides it from its old place to the new one, or morphs it in place when only its label changes. Previous/Next, a step counter, and Start over are added automatically. A compute function is optional (`v.step`) for values that change per step |
 | Collapsible detail, TOC | `<details><summary>`; the TOC is automatic from `main h2[id]` |
 
 **Chart spec** (the template maps it to Chart.js with theme colors, direct value labels, and themed tooltips):
@@ -149,6 +153,8 @@ The template ships the visual system, so don't restyle it per page:
 
 Rules for the build:
 
+- **Simulators**: use one only when the point is how a result *changes* (step 5). Keep 1–3 inputs; the default values show the common case; the result box includes one sentence saying what the number means (`data-sim-out="note"`). The scenario table is required: it is what a printout or a reader who never touches the slider sees, and it is a self-check. The template compares every `data-sim-expect` cell with the function's output and logs a console error on any mismatch, so check the console in step 8. The function must be pure arithmetic on `v` (no network, no randomness, no DOM access). Return `link: "key"` to drive the linked highlight and `chart: {series: [{data: […]}]}` to redraw a chart inside the same figure. The registration `<script>` is the one piece of page JS allowed.
+- **Step simulator vs. step-through diagram**: the step-through (`figure.stepper`) shows *where* in a flow you are, on one fixed diagram. The step simulator shows *what the system looks like* after each step: things appear, move, fill, or empty. Use it only when that change of state is what the reader needs to see. Keep 3–7 steps; every `<li>` must make sense on its own, because the list is what a printout shows. Don't put `data-link` on stage elements (linked highlight dims the rest of the stage).
 - **Use only the template's libraries.** Don't add other external scripts, fonts, or styles; each one is another thing that can fail to load.
 - **Don't patch the template's CSS or JS inside a page.** Extra `<style>` blocks drift from the template and break its behavior (for example, `overflow` on `.table-wrap` clips the table search box's focus ring). If something renders wrong, report it as a template problem in the final message instead.
 - **Title is the takeaway sentence**, not a topic label. Same for chart and table titles: "Sales rebounded from Q3", not "Monthly sales".
