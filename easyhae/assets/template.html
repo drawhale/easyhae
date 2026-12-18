@@ -228,7 +228,7 @@
   .stepper:not(.has-mark) g.node.step-current rect, .stepper:not(.has-mark) g.node.step-current polygon, .stepper:not(.has-mark) g.node.step-current circle { stroke: var(--accent-fill); stroke-width: 3px; }
   /* Sliding highlight: one outline that glides from the previous step to the current one (JS positions it over the node) */
   .stepper { position: relative; }
-  pre.mermaid g.node { cursor: default; }
+  pre.mermaid:not(.no-links) g.node { cursor: default; }
   pre.mermaid g.node[data-link], .stepper pre.mermaid g.node[data-step], .stepper > [data-step] { cursor: pointer; }
   /* Diagram nodes are focusable for keyboard users; drop the browser's ring on mouse clicks, and on the current step where the sliding outline already marks it */
   pre.mermaid :focus:not(:focus-visible), .stepper.has-mark g.node.step-current:focus { outline: none; }
@@ -798,12 +798,14 @@ flowchart LR
   function decorateMermaid(pre) {
     var svg = pre.querySelector("svg"); if (!svg) return;
     var links = parseAttr(pre, "data-links"), tips = parseAttr(pre, "data-tips"), steps = parseAttr(pre, "data-steps");
+    var anyLink = Object.keys(links).length > 0;
+    pre.classList.toggle("no-links", !anyLink);
     var nodes = $$("g.node", svg), edges = $$("g.edge", svg), labels = $$("g.edgeLabel", svg);
     var ends = {};
     edges.forEach(function (e) { var m = /^e:(.+)>(.+)$/.exec(e.getAttribute("data-ast") || ""); if (m) ends[e.getAttribute("data-id")] = [m[1], m[2]]; });
     nodes.forEach(function (n) {
       var id = n.getAttribute("data-id"); if (!id) return;
-      if (links[id] || tips[id] || steps[id] != null) n.setAttribute("tabindex", "0");
+      if (!anyLink || links[id] || tips[id] || steps[id] != null) n.setAttribute("tabindex", "0");
       if (links[id]) n.setAttribute("data-link", links[id]);
       if (tips[id]) n.setAttribute("data-tip", tips[id]);
       if (steps[id] != null) n.setAttribute("data-step", steps[id]);
@@ -824,10 +826,13 @@ flowchart LR
     }
     if (!pre.closest(".stepper")) {
       // Only linked nodes react; a node with no link has nothing to connect to, so hovering it shows nothing.
-      var linkedNode = function (e) { var n = e.target.closest("g.node"); return n && n.hasAttribute("data-link") ? n : null; };
+      // With links, only linked nodes react. A diagram with no links at all keeps the plain behavior: every node reacts.
+      var linkedNode = function (e) { var n = e.target.closest("g.node"); return n && (!anyLink || n.hasAttribute("data-link")) ? n : null; };
       // While a link is pinned (clicked), hovering doesn't start another highlight, same as the text links.
-      svg.addEventListener("mouseover", function (e) { if (pinned) return; var n = linkedNode(e); highlight(n ? n.getAttribute("data-id") : null); });
-      svg.addEventListener("mouseleave", function () { highlight(null); });
+      // A clicked (focused) node keeps its highlight after the mouse moves off, until focus moves elsewhere.
+      var restId = function () { var a = document.activeElement, n = a && svg.contains(a) && a.closest("g.node"); return n && linkedNode({ target: n }) ? n.getAttribute("data-id") : null; };
+      svg.addEventListener("mouseover", function (e) { if (pinned) return; var n = linkedNode(e); highlight(n ? n.getAttribute("data-id") : restId()); });
+      svg.addEventListener("mouseleave", function () { highlight(pinned ? null : restId()); });
       svg.addEventListener("focusin", function (e) { if (pinned) return; var n = linkedNode(e); highlight(n ? n.getAttribute("data-id") : null); });
       svg.addEventListener("focusout", function () { highlight(null); });
     }
