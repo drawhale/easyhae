@@ -76,8 +76,9 @@
   /* Narrow screens: let the toggle scroll away with the header instead of covering body text. */
   @media (max-width: 999px) { #theme-toggle { position: absolute; } }
 
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 74rem; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; gap: 2.5rem; }
-  @media (min-width: 1000px) { .layout { grid-template-columns: 14rem minmax(0, 1fr); } }
+  /* max-width = what the content actually uses (side padding + TOC + gap + text measure), so margin: auto centers it at any width. */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); max-width: calc(var(--measure) + 2.5rem); margin: 0 auto; padding: 3.5rem 1.25rem 5rem; gap: 2.5rem; }
+  @media (min-width: 1000px) { .layout { grid-template-columns: 14rem minmax(0, 1fr); max-width: calc(14rem + 2.5rem + var(--measure) + 2.5rem); } }
   .layout > div { min-width: 0; }
 
   nav#toc { display: none; }
