@@ -49,6 +49,10 @@ LABEL_HEADINGS = {
 BLOCKS = {"p", "li", "h1", "h2", "h3", "h4", "td", "th", "caption", "summary", "div", "figcaption", "dt", "dd"}
 
 
+# A cell that is just a quantity: "1,240", "-3.5%", "₩12,000", "40 ms", "4개". Dates and times ("12/17", "10:00") are not.
+NUMERIC_CELL = re.compile(r"^[−+\-±~약]?\s*[$₩€£]?\s*\d[\d,]*(\.\d+)?\s*(%|×|[A-Za-z가-힣]{1,3})?$")
+
+
 class Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -65,6 +69,8 @@ class Page(HTMLParser):
         self.tables = 0
         self.captions = 0
         self.num_cells = 0
+        self.unaligned_nums = []  # text of numeric-looking <td> without class="num"
+        self._td = None           # (buffer, has num class) while inside a <td>
         self.text_chunks = []
         self.lang = ""
         self.audience = []
@@ -128,6 +134,8 @@ class Page(HTMLParser):
             self.captions += 1
         if tag == "td" and "num" in cls:
             self.num_cells += 1
+        if tag == "td":
+            self._td = ([], "num" in cls)
         if tag in ("h1", "h2"):
             self.cur = (tag, [])
         if tag == "h2":
@@ -148,6 +156,11 @@ class Page(HTMLParser):
             self.mermaids.append("".join(self._buf)); self._cap = None
         if tag in BLOCKS:
             self.text_chunks.append("\n")
+        if tag == "td" and self._td is not None:
+            text = " ".join("".join(self._td[0]).split())
+            if not self._td[1] and NUMERIC_CELL.match(text):
+                self.unaligned_nums.append(text)
+            self._td = None
         if tag in ("script", "style") and self.skip:
             self.skip -= 1
         if tag == "svg" and self.in_svg:
@@ -167,6 +180,8 @@ class Page(HTMLParser):
             return
         if self.cur:
             self.cur[1].append(data)
+        if self._td is not None:
+            self._td[0].append(data)
         if self._sub is not None:
             self._sub.append(data)
         if not self.in_svg:
@@ -226,8 +241,18 @@ def lint(path):
     if p.canvases and p.chart_tables < p.canvases:
         warnings.append(f"{p.canvases - p.chart_tables} chart(s) without a <details class=\"chart-data\"> data table")
     for i, src in enumerate(p.mermaids, 1):
-        first = src.strip().splitlines()[0] if src.strip() else ""
-        body = "\n".join(l for l in src.strip().splitlines()[1:] if not re.match(r"\s*(classDef|class|style|linkStyle|click|%%)", l))
+        lines = [l for l in src.strip().splitlines() if l.strip() and not l.strip().startswith("%%")]
+        first = lines[0].strip() if lines else ""
+        kind = first.split()[0] if first else ""
+        if kind == "gitGraph":
+            # Each commit or merge is one dot on the graph.
+            commits = sum(1 for l in lines[1:] if re.match(r"\s*(commit|merge|cherry-pick)\b", l))
+            if commits > 12:
+                warnings.append(f"diagram {i}: gitGraph with {commits} commits; consider splitting (diagram.md §2.4)")
+            continue
+        if kind not in ("flowchart", "graph"):
+            continue  # the node count below only understands flowchart syntax
+        body = "\n".join(l for l in lines[1:] if not re.match(r"\s*(classDef|class|style|linkStyle|click)", l))
         body = re.sub(r"\|[^|\n]*\|", " ", body)                # drop edge labels
         body = re.sub(r"(\[[^\]]*\]|\([^)]*\)|\{[^}]*\})", " ", body)  # drop node labels
         nodes = {t for t in re.findall(r"[A-Za-z_][\w]*", body)
@@ -243,8 +268,8 @@ def lint(path):
     need_caption = p.tables - p.chart_tables  # chart data tables sit under their figure title
     if need_caption > 0 and p.captions < need_caption:
         warnings.append(f"{need_caption - p.captions} of {need_caption} <table> without <caption>")
-    if p.tables and p.num_cells == 0:
-        warnings.append("tables have no td.num cells; numbers may not be right-aligned")
+    if p.unaligned_nums:
+        warnings.append(f"{len(p.unaligned_nums)} numeric <td> without class=\"num\" (numbers should right-align): {p.unaligned_nums[:4]}")
     if p.dup_ids:
         errors.append(f"duplicate ids: {sorted(set(p.dup_ids))}")
     if "{{" in raw or "REPLACE" in raw or "lorem ipsum" in raw.lower():
