@@ -268,7 +268,7 @@
   .sim-count { font-size: .85rem; color: var(--fg-soft); min-width: 3rem; text-align: center; font-variant-numeric: tabular-nums; align-self: center; }
   .sim-actions button:disabled { opacity: .4; cursor: default; }
   .sim-steplist { list-style: none; counter-reset: simstep; margin: 0; padding: 0; display: grid; gap: .4rem; }
-  .sim-steplist > li { counter-increment: simstep; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .6rem; align-items: start; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--fg-soft); font-size: .92rem; line-height: 1.5; cursor: pointer; position: relative; z-index: 1; transition: color .3s, border-color .3s, background-color .2s; }
+  .sim-steplist > li { margin: 0; counter-increment: simstep; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .6rem; align-items: start; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--fg-soft); font-size: .92rem; line-height: 1.5; cursor: pointer; position: relative; z-index: 1; transition: color .3s, border-color .3s, background-color .2s; }
   .sim-steplist > li::before { content: counter(simstep); width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--bg-muted); color: var(--fg); font-weight: 700; font-size: .8rem; transition: background-color .3s, color .3s; }
   .sim-steplist > li:hover { background: var(--bg-hover); }
   .sim-steplist > li.is-current { border-color: var(--accent-fill); background: var(--accent-soft); color: var(--fg); }
