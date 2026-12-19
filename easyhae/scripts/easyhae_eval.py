@@ -54,6 +54,7 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.stack = []
         self.h1, self.h2 = [], []
+        self.h2_toc = []  # data-toc label per <h2>, or None
         self.cur = None  # (tag, buffer)
         self.has_tldr = False
         self.external = []
@@ -129,6 +130,8 @@ class Page(HTMLParser):
             self.num_cells += 1
         if tag in ("h1", "h2"):
             self.cur = (tag, [])
+        if tag == "h2":
+            self.h2_toc.append(a.get("data-toc"))
         if tag == "p" and "subtitle" in cls and self.subtitle is None:
             self._sub = []
         if tag == "section":
@@ -194,6 +197,14 @@ def lint(path):
     labels = [h for h in p.h2 if h.strip().lower() in LABEL_HEADINGS]
     if labels:
         warnings.append(f"label-style <h2> headings (prefer statements): {labels}")
+    # The sidebar TOC lists every <h2>; long sentences there are slow to scan, so long headings need a short data-toc label.
+    def toc_limit(t): return 24 if re.search(r"[가-힣]", t) else 40
+    no_label = [h for h, t in zip(p.h2, p.h2_toc) if t is None and len(h) > toc_limit(h)]
+    if no_label:
+        warnings.append(f"{len(no_label)} long <h2> without data-toc (the TOC shows the whole sentence); add a 1-3 word topic label, e.g. '{no_label[0][:40]}…'")
+    long_label = [t for t in p.h2_toc if t and len(t) > toc_limit(t) // 2]
+    if long_label:
+        warnings.append(f"data-toc labels should be 1-3 words naming the topic: {long_label[:3]}")
     extra = [e for e in p.external if not any(u in e for u in ALLOWED_EXTERNAL)]
     if extra:
         warnings.append(f"external resources beyond the template's pinned libraries: {extra}")

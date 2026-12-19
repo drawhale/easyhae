@@ -384,7 +384,7 @@
 
     <main>
       <section>
-        <h2 id="numbers">Repeat loads dropped from 420 ms to 40 ms</h2>
+        <h2 id="numbers" data-toc="Load time">Repeat loads dropped from 420 ms to 40 ms</h2>
         <div class="kpis">
           <div class="kpi"><div class="k-label">Load time with cache</div><div class="k-value">40 ms</div><div class="k-delta good">▼ 90% vs no cache</div></div>
           <div class="kpi"><div class="k-label">Requests served by cache</div><div class="k-value">85%</div><div class="k-delta good">▲ 12%p vs last month</div></div>
@@ -392,7 +392,7 @@
       </section>
 
       <section>
-        <h2 id="how">A request checks the cache before going to the server</h2>
+        <h2 id="how" data-toc="Request path">A request checks the cache before going to the server</h2>
         <p>The browser first asks the <span data-link="cache" tabindex="0">cache</span>. If the cache has a copy, it answers at once. If not, the request goes on to the <span data-link="server" tabindex="0">server</span>, which reads the database and stores a copy in the cache.</p>
         <figure>
           <div class="fig-title">Most requests stop at the cache</div>
@@ -413,7 +413,7 @@ flowchart LR
       </section>
 
       <section>
-        <h2 id="speed">The cache is ten times faster than the server path</h2>
+        <h2 id="speed" data-toc="Cache vs. server">The cache is ten times faster than the server path</h2>
         <figure>
           <div class="fig-title">Median load time (ms, lower is better)</div>
           <div class="fig-sub">10,000 requests, Dec 2026<sup><a href="#src-1">1</a></sup></div>
@@ -433,7 +433,7 @@ flowchart LR
       <!-- Simulator: use when the answer depends on an input the reader should try. The scenario table is the static view,
            the presets (click a row), and a self-check: each [data-sim-expect] cell must match what the function returns. -->
       <section>
-        <h2 id="try">Every 10 points of hit rate saves about 38 ms</h2>
+        <h2 id="try" data-toc="Hit rate">Every 10 points of hit rate saves about 38 ms</h2>
         <figure class="sim" id="sim-hit">
           <div class="fig-title">Move the hit rate and watch the average load time</div>
           <div class="fig-sub">Average = hit rate × 40 ms + misses × 420 ms</div>
@@ -477,7 +477,7 @@ flowchart LR
       </section>
 
       <section>
-        <h2 id="pages">Product pages benefit most; checkout barely uses the cache</h2>
+        <h2 id="pages" data-toc="Pages">Product pages benefit most; checkout barely uses the cache</h2>
         <div class="table-wrap">
           <table class="data" data-sortable data-filter>
             <caption>Cache hit rate by page type</caption>
@@ -493,7 +493,7 @@ flowchart LR
       </section>
 
       <section>
-        <h2 id="steps">A price change reaches customers in three steps</h2>
+        <h2 id="steps" data-toc="Price changes">A price change reaches customers in three steps</h2>
         <figure class="stepper">
           <pre class="mermaid" data-steps='{"A":1,"B":2,"C":3}'>
 flowchart LR
@@ -510,7 +510,7 @@ flowchart LR
       <!-- Step simulator: use when each step changes the state of things (what is where, what holds what) and seeing that change is the point.
            Left: the step list (the static view, also clickable). Right: the stage; data-sim-at / data-sim-hot decide what shows at each step. -->
       <section>
-        <h2 id="fill">The first visit fills the cache; the next one is served from it</h2>
+        <h2 id="fill" data-toc="First visit">The first visit fills the cache; the next one is served from it</h2>
         <figure class="sim sim-steps" id="sim-fill" data-sim-play="1600">
           <div class="fig-title">Follow one product through the cache, step by step</div>
           <div class="fig-sub">Click a step or use Previous / Next</div>
@@ -1200,7 +1200,7 @@ flowchart LR
   var toc = document.getElementById("toc"), heads = $$("main h2[id]");
   if (toc && heads.length > 1) {
     var ol = document.createElement("ol");
-    var tocLinks = heads.map(function (h) { var li = document.createElement("li"), a = document.createElement("a"); a.href = "#" + h.id; a.textContent = h.textContent; li.appendChild(a); ol.appendChild(li); return a; });
+    var tocLinks = heads.map(function (h) { var li = document.createElement("li"), a = document.createElement("a"); a.href = "#" + h.id; a.textContent = h.getAttribute("data-toc") || h.textContent; if (h.hasAttribute("data-toc")) a.title = h.textContent; li.appendChild(a); ol.appendChild(li); return a; });
     toc.setAttribute("aria-label", T.toc); toc.appendChild(ol);
     // Short closing sections can't scroll up to the 30% line, so: a clicked entry stays current until the reader scrolls
     // by hand, and at the very bottom of the page the last section is current.
