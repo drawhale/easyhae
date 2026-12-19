@@ -209,6 +209,10 @@
   pre.mermaid { margin: 0; padding: 0; background: none; border: 0; text-align: center; font-family: var(--font); overflow-x: auto; }
   pre.mermaid:not([data-processed="true"]) { text-align: left; font-family: ui-monospace, Menlo, monospace; font-size: .8rem; color: var(--fg-soft); background: var(--bg-muted); padding: .75rem; border-radius: var(--radius-sm); white-space: pre-wrap; }
   pre.mermaid svg { max-width: 100%; height: auto; }
+  /* gitGraph draws 8px branch lines and 20px commit dots as attributes; CSS rules beat attributes.
+     Scaling each commit shape about its own center also keeps merge rings, revert crosses and highlight squares in proportion. */
+  pre.mermaid path.arrow { stroke-width: 3px; }
+  pre.mermaid .commit-bullets > * { transform: scale(.6); transform-box: fill-box; transform-origin: center; }
   pre.mermaid g.node { cursor: pointer; transition: opacity .15s; }
   pre.mermaid g.edge, pre.mermaid g.edgeLabel { transition: opacity .15s; }
   /* Key node: accent at rest. While another node is hovered or pinned it steps back, so only one thing looks highlighted. */
