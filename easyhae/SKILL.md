@@ -122,6 +122,7 @@ The template ships the visual system, so don't restyle it per page:
 | Chart | `<figure>` with `.fig-title` (the conclusion), `<div class="chart-box"><canvas data-chart></canvas></div>`, a `<script type="application/json" class="chart-spec">` (schema below), and a `<details class="chart-data">` holding the same numbers as a table |
 | Diagram | `<figure>` with `<pre class="mermaid">` Mermaid source. Optional JSON attributes keyed by node id: `data-links` (→ `data-link`), `data-tips` (tooltips), `data-steps` (step numbers). Mark the key node with `classDef accent stroke-width:2px` + `class X accent` |
 | Sortable / searchable table | `<table class="data" data-sortable data-filter>` with a `<caption>` stating the conclusion; numeric `th`/`td` get `class="num"`; the key row gets `class="highlight"` |
+| Comparison table (options as columns) | `<table class="data compare pick">`: criteria in the first column, candidates in the middle, the chosen option in the last column (`pick` highlights it; leave `pick` off for an open comparison with no recommendation). On narrow screens the first and last columns stay fixed and only the candidates scroll; the caption is moved above the table so it doesn't scroll away |
 | Glossary tooltip | `<span class="term" tabindex="0" data-def="definition">term</span>` |
 | Linked highlight | Same `data-link="key"` on text spans, table rows, and (via `data-links`) diagram nodes |
 | Basic / expert toggle | Wrap expert-only content in `data-level="expert"` |

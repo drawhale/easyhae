@@ -185,6 +185,19 @@
   table.data .num { text-align: right; }
   table.data tr.highlight td { font-weight: 700; background: var(--accent-soft); }
   table.data tr.highlight td:first-child { box-shadow: inset 3px 0 0 var(--accent-fill); }
+  /* Comparison table: options as columns, the chosen one last. The criteria column and the chosen column stay put; only the
+     candidates between them scroll. Column minimums make many candidates overflow instead of squeezing into slivers. */
+  table.data.compare :is(th, td) { min-width: 7rem; }
+  /* The script lifts a comparison table's caption above its scroll box (a <caption> would scroll sideways with the table). */
+  .table-caption { font-weight: 700; margin: .75rem 0 0; color: var(--fg); }
+  .table-caption + .table-wrap { margin-top: .5rem; }
+  table.data.compare :is(th, td):is(:first-child, :last-child) { min-width: 5rem; }
+  table.data.compare :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); border-right: 1px solid var(--line); }
+  table.data.compare :is(th, td):last-child { position: sticky; right: 0; z-index: 1; background: var(--bg); border-left: 1px solid var(--line); }
+  table.data.compare thead th:is(:first-child, :last-child) { background: var(--bg-muted); }
+  table.data.compare tbody tr:hover > td:is(:first-child, :last-child) { background: var(--bg-hover); }
+  table.data.compare.pick tr > :last-child, table.data.compare.pick tbody tr:hover > td:last-child { background: var(--accent-soft); }
+  table.data.compare.pick thead th:last-child { color: var(--accent); }
   .datatable-wrapper .datatable-top { padding: 0 0 .6rem; }
   .datatable-wrapper .datatable-bottom { padding: .6rem 0 0; }
   .datatable-wrapper .datatable-container, .datatable-wrapper.no-header .datatable-container, .datatable-wrapper.no-footer .datatable-container { border: 0; overflow-x: auto; }
@@ -763,6 +776,16 @@ flowchart LR
       } catch (e) { /* table stays as static, styled HTML */ }
     });
   }
+
+  /* Comparison tables scroll sideways inside .table-wrap, and sticky positioning doesn't apply to <caption>,
+     so move the caption above the scroll box and keep it as the table's accessible name. */
+  $$("table.data.compare > caption").forEach(function (cap, i) {
+    var table = cap.parentNode, wrap = table.closest(".table-wrap") || table, title = document.createElement("p");
+    title.className = "table-caption"; title.id = (table.id || "easyhae-compare-" + i) + "-caption";
+    while (cap.firstChild) title.appendChild(cap.firstChild);
+    table.removeChild(cap); table.setAttribute("aria-labelledby", title.id);
+    wrap.parentNode.insertBefore(title, wrap);
+  });
 
   /* ---------- Charts: Chart.js from a small spec ---------- */
   var charts = [];

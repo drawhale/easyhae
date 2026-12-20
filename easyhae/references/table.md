@@ -76,7 +76,7 @@ Left to right is reading order, so it is priority order.
 4. **Compared columns in comparison order**: past → present; plan → actual → variance.
 5. **Derived columns (difference, ratio, total) to the right** of their inputs.
 6. **Auxiliary info (notes, owner, updated) rightmost.**
-7. **Options compared side by side** (entities as columns, §2.3): criteria in the first column, candidates in the middle, and the **chosen option rightmost** (the new way in a transition, the recommendation in an open comparison), highlighted alone. The outcome sits to the right of what it was weighed against, like a derived column (rule 5), and readers learn one place to look (`text.md` §4.4).
+7. **Options compared side by side** (entities as columns, §2.3): criteria in the first column, candidates in the middle, and the **chosen option rightmost** (the new way in a transition, the recommendation in an open comparison), highlighted alone. The outcome sits to the right of what it was weighed against, like a derived column (rule 5), and readers learn one place to look (`text.md` §4.4). Markup: `<table class="data compare pick">`; with many candidates the criteria and chosen columns stay fixed while the middle scrolls.
 
 ---
 
