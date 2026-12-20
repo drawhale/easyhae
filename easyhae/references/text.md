@@ -96,19 +96,20 @@ Williams (*Style*): make characters the subjects and actions the verbs.
 - Only use FAQ format for genuine questions, not disguised talking points.
 
 ### 4.4 Comparison sections
-A section that sets options side by side answers one of two questions, and the answer decides its shape.
+A section that sets options side by side answers one of three questions. Decide which first: it fixes the heading and the TOC label, so they never need an exception.
 
-| | Decided comparison (justifies a choice) | Open comparison (reader chooses) |
-|---|---|---|
-| Reader's question | "Why do we do it this way?" | "Which one should I pick?" |
-| Example | branch cut vs. cherry-pick; why Redis | pricing plans; use a feature flag or not |
-| Heading | Starts with the **chosen option and its benefit**; the alternative's cost comes after: "release를 시점으로 떼어내면 이력이 한 줄로 이어지고, cherry-pick으로 고르면 갈라집니다" | Starts with the **criterion that splits the options**: "트래픽이 월 1억을 넘으면 B가 싸집니다" |
-| TOC label | The chosen option or the reason: "branch cut", "Redis를 쓰는 이유" | "A vs B", "요금제 비교" |
-| Table | Chosen option in the first compared column, and the only highlight (`table.md` §4) | Familiar option (the current state) first; highlight nothing, or only a stated recommendation |
-| Other options | Fair: why they were considered and when they would be the right call | One line each on when it fits |
-| Extra | One line on what would reopen the decision ("배포가 매일로 바뀌면 다시 검토") | — |
+| | Decided (justifies a choice) | Transition (what changed) | Open (reader chooses) |
+|---|---|---|---|
+| Reader's question | "Why do we do it this way?" | "What changed from before?" | "Which one should I pick?" |
+| Example | why branch cut; why Redis | cherry-pick → branch cut; old → new pricing | pricing plans; use a feature flag or not |
+| Heading | Starts with the **chosen option and its benefit**: "release를 시점으로 떼어내면 이력이 한 줄로 이어지고, cherry-pick으로 고르면 갈라집니다" | **Before → after**: "cherry-pick에서 branch cut으로 바꿔 이력이 한 줄로 이어집니다" | Starts with the **criterion that splits the options**: "트래픽이 월 1억을 넘으면 B가 싸집니다" |
+| TOC label | The chosen option or the reason: "Redis를 쓰는 이유" | The change: "branch cut 전환" | "A vs B", "요금제 비교" |
+| Table columns | criteria → rejected options → **chosen** (rightmost, highlighted) | criteria → before → **after** (rightmost, highlighted) | criteria → options → **recommendation** if any (rightmost, highlighted); otherwise no highlight |
+| Other options | Fair: why they were considered, when they would be the right call | What the old way did well, if anything | One line each on when it fits |
+| Extra | One line on what would reopen the decision ("배포가 매일로 바뀌면 다시 검토") | What readers must do differently now | — |
 
-- The decided heading follows from §4.1: the section's question is about the chosen option, so that is its topic, even when the sentence could start with the alternative.
+- The heading carries the section's topic (§4.1), so in a decided comparison it starts with the chosen option.
+- The table always reads left to right toward the outcome: the chosen option sits to the right of what it was weighed against, like a result column to the right of its inputs (`table.md` §4). The same place in every comparison table means readers learn where to look.
 - Weakening the rejected option (a straw man) costs trust with readers who have used it. Saying it was considered and why it lost is the usual shape of a decision record (ADR).
 
 ---
@@ -188,7 +189,7 @@ More than 3 numbers in a sentence → move them to a table **(heuristic)**.
 
 ## 10. Checklist
 - [ ] Do the headings alone tell the story (statement headings)?
-- [ ] Comparison sections: decided → chosen option first in heading, TOC, and table; open → heading names the deciding criterion?
+- [ ] Comparison sections: kind decided by the question (decided / transition / open); heading and TOC follow that kind; chosen option in the rightmost table column?
 - [ ] Does each paragraph open with its claim?
 - [ ] One term per concept?
 - [ ] Sentences go known → new?
