@@ -166,13 +166,14 @@
   .table-wrap { margin: .75rem 0 1.75rem; overflow-x: auto; }
   /* With simple-datatables the inner container scrolls; keep the wrapper visible so the search box's focus ring isn't clipped. */
   .table-wrap:has(.datatable-wrapper) { overflow: visible; }
-  @media (max-width: 600px) { table.data thead th { white-space: normal; } table.data th, table.data td { padding: .5rem .55rem; } }
   figure .fig-title { font-weight: 700; margin-bottom: .3rem; }
   table.data { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .94rem; font-variant-numeric: tabular-nums; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg); }
   table.data caption { caption-side: top; text-align: left; font-weight: 700; padding: 0 0 .5rem; color: var(--fg); }
   table.data th, table.data td { padding: .62rem .85rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
   table.data thead th { background: var(--bg-muted); color: var(--fg); font-weight: 700; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
   table.data tbody tr:last-child td { border-bottom: 0; }
+  /* After the base rules above, or it loses to them (same specificity). */
+  @media (max-width: 600px) { table.data thead th { white-space: normal; } table.data th, table.data td { padding: .5rem .55rem; } }
   /* Tables don't clip cell backgrounds to their border-radius, so round the corner cells too.
      (No overflow: hidden on the table: it would clip the caption at the rounded top-left corner.) */
   :is(table.data thead, table.data:not(:has(thead)) tbody:first-of-type) > tr:first-child > :first-child { border-top-left-radius: calc(var(--radius) - 1px); }
