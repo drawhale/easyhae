@@ -76,6 +76,7 @@ Left to right is reading order, so it is priority order.
 4. **Compared columns in comparison order**: past → present; plan → actual → variance.
 5. **Derived columns (difference, ratio, total) to the right** of their inputs.
 6. **Auxiliary info (notes, owner, updated) rightmost.**
+7. **Options compared side by side** (entities as columns, §2.3): in a decided comparison the **chosen option is the first compared column** and the only highlighted one. Exception: when the section tells a move from the current way to a new one, keep current → new (known before new) and still highlight only the new column. In an open comparison, put the reader's current or most familiar option first (`text.md` §4.4).
 
 ---
 
@@ -145,6 +146,7 @@ Always choose a default sort; avoid "insertion order".
 - [ ] The most frequent numeric comparison runs vertically?
 - [ ] ~5 core columns; grouped or split if more?
 - [ ] Order: identifier → decision → related → derived → auxiliary?
+- [ ] Option columns: chosen option first (decided) or familiar option first (open), one highlight?
 - [ ] Purposeful default sort?
 - [ ] Numbers right-aligned, tabular, consistent decimals?
 - [ ] Units in headers?
