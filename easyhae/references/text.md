@@ -105,12 +105,13 @@ A section that sets options side by side answers one of three questions. Decide 
 | Heading | Starts with the **chosen option and its benefit**: "release를 시점으로 떼어내면 이력이 한 줄로 이어지고, cherry-pick으로 고르면 갈라집니다" | **Before → after**: "cherry-pick에서 branch cut으로 바꿔 이력이 한 줄로 이어집니다" | Starts with the **criterion that splits the options**: "트래픽이 월 1억을 넘으면 B가 싸집니다" |
 | TOC label | The chosen option or the reason: "Redis를 쓰는 이유" | The change: "branch cut 전환" | "A vs B", "요금제 비교" |
 | Table columns | criteria → rejected options → **chosen** (rightmost, highlighted) | criteria → before → **after** (rightmost, highlighted) | criteria → options → **recommendation** if any (rightmost, highlighted); otherwise no highlight |
-| Other options | Fair: why they were considered, when they would be the right call | What the old way did well, if anything | One line each on when it fits |
+| Other options | Objective: their real strengths get rows too, and the chosen option's costs are named | What the old way did well, if anything | One line each on when it fits |
 | Extra | One line on what would reopen the decision ("배포가 매일로 바뀌면 다시 검토") | What readers must do differently now | — |
 
 - The heading carries the section's topic (§4.1), so in a decided comparison it starts with the chosen option.
 - The table always reads left to right toward the outcome: the chosen option sits to the right of what it was weighed against, like a result column to the right of its inputs (`table.md` §4). The same place in every comparison table means readers learn where to look.
 - Weakening the rejected option (a straw man) costs trust with readers who have used it. Saying it was considered and why it lost is the usual shape of a decision record (ADR).
+- A table where the chosen option wins every row is usually missing criteria, not proof. Look for what the alternatives do better (flexibility, speed to start, fewer rules for the team) and what the choice demands; a trade-off the reader can see is what makes the choice believable. `lint` warns when `data-eval` marks show a one-sided table.
 
 ---
 

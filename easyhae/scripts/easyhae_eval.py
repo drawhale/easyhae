@@ -70,6 +70,7 @@ class Page(HTMLParser):
         self.captions = 0
         self.num_cells = 0
         self.unaligned_nums = []  # text of numeric-looking <td> without class="num"
+        self.eval_tables = []     # per <table>: rows of data-eval values (None when unmarked)
         self._td = None           # (buffer, has num class) while inside a <td>
         self.text_chunks = []
         self.lang = ""
@@ -136,6 +137,12 @@ class Page(HTMLParser):
             self.num_cells += 1
         if tag == "td":
             self._td = ([], "num" in cls)
+        if tag == "table":
+            self.eval_tables.append([])
+        if tag == "tr" and self.eval_tables:
+            self.eval_tables[-1].append([])
+        if tag in ("td", "th") and self.eval_tables and self.eval_tables[-1]:
+            self.eval_tables[-1][-1].append(a.get("data-eval"))
         if tag in ("h1", "h2"):
             self.cur = (tag, [])
         if tag == "h2":
@@ -268,6 +275,11 @@ def lint(path):
     need_caption = p.tables - p.chart_tables  # chart data tables sit under their figure title
     if need_caption > 0 and p.captions < need_caption:
         warnings.append(f"{need_caption - p.captions} of {need_caption} <table> without <caption>")
+    # A comparison where the last (chosen) column wins every marked row and the others never do is one-sided.
+    for i, rows in enumerate(p.eval_tables, 1):
+        marked = [r for r in rows if any(r)]
+        if len(marked) >= 2 and all(r[-1] in ("pro", None) and all(v in ("con", None) for v in r[:-1]) for r in marked):
+            warnings.append(f"table {i}: the chosen (last) column wins every row marked with data-eval; add the criteria where other options win and what the choice costs (text.md §4.4)")
     if p.unaligned_nums:
         warnings.append(f"{len(p.unaligned_nums)} numeric <td> without class=\"num\" (numbers should right-align): {p.unaligned_nums[:4]}")
     if p.dup_ids:
