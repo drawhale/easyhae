@@ -82,7 +82,7 @@ Williams (*Style*): make characters the subjects and actions the verbs.
 - Web readers read roughly 20–28% of words on a page (Nielsen 2008), scanning in an F-pattern (Nielsen 2006).
 - So:
   - Headings alone should tell the story. **Statement headings** ("Deploy moves to Friday") beat label headings ("Overview").
-  - Front-load key words in paragraphs, list items, and headings. Readers often see only the first two words of a line (Nielsen 2009), so a heading starts with its topic.
+  - Front-load key words in paragraphs, list items, and headings. Readers often see only the first two words of a line (Nielsen 2009), so a heading starts with its topic: what the question the section answers is about, not whichever noun comes first in the sentence.
   - A sidebar TOC is for finding, not reading: long statement headings get a 1–3 word `data-toc` label (information scent, Pirolli & Card 1999). The statement stays in the heading, where it tells the story.
   - Keep list items grammatically parallel.
 
