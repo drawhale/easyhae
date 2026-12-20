@@ -39,6 +39,7 @@
     --fg: #1c2024; --fg-soft: #60646c; --muted: #8b8d98;
     --accent: #0d74ce; --accent-fill: #0090ff; --accent-soft: #e6f4fe; --accent-line: #5eb1ef;
     --good: #218358; --bad: #ce2c31;
+    --pro: #009E73; --con: #D55E00; --pro-soft: #d6f1e8; --con-soft: #fbe2d3;
     --c1: #0072B2; --c2: #D55E00; --c3: #009E73; --c4: #AA3377;
     --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.06);
     color-scheme: light;
@@ -49,6 +50,7 @@
     --fg: #edeef0; --fg-soft: #b0b4ba; --muted: #696e77;
     --accent: #70b8ff; --accent-fill: #0090ff; --accent-soft: #0d2847; --accent-line: #2870bd;
     --good: #3dd68c; --bad: #ff9592;
+    --pro: #2bbf94; --con: #f08a4b; --pro-soft: #10372d; --con-soft: #3f2213;
     --c1: #56B4E9; --c2: #E69F00; --c3: #009E73; --c4: #CC79A7;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.3);
     color-scheme: dark;
@@ -196,8 +198,23 @@
   table.data.compare :is(th, td):last-child { position: sticky; right: 0; z-index: 1; background: var(--bg); border-left: 1px solid var(--line); }
   table.data.compare thead th:is(:first-child, :last-child) { background: var(--bg-muted); }
   table.data.compare tbody tr:hover > td:is(:first-child, :last-child) { background: var(--bg-hover); }
-  table.data.compare.pick tr > :last-child, table.data.compare.pick tbody tr:hover > td:last-child { background: var(--accent-soft); }
+  table.data.compare.pick:not(.evaluating) tr > :last-child, table.data.compare.pick:not(.evaluating) tbody tr:hover > td:last-child { background: var(--accent-soft); }
   table.data.compare.pick thead th:last-child { color: var(--accent); }
+  /* Pros / cons: cells with data-eval="pro|con" are tinted only while the reader turns a toggle on; cells with no clear winner stay plain.
+     Bluish green and vermillion (Okabe-Ito) stay distinct with red-green color blindness. */
+  .table-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .35rem .75rem; margin: .75rem 0 0; }
+  .table-head .table-caption { margin: 0; flex: 1 1 16rem; }
+  .table-head + .table-wrap, .eval-toggles + .table-wrap { margin-top: .5rem; }
+  .eval-toggles { display: flex; gap: .35rem; margin-left: auto; }
+  .eval-toggles button { display: inline-flex; align-items: center; gap: .35rem; font: inherit; font-size: .8rem; padding: .25rem .7rem; min-height: 2rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--fg-soft); cursor: pointer; }
+  .eval-toggles .sw { width: .7rem; height: .7rem; border-radius: 3px; }
+  .eval-toggles .eval-pro .sw { background: var(--pro); }
+  .eval-toggles .eval-con .sw { background: var(--con); }
+  .eval-toggles .eval-pro[aria-pressed="true"] { background: var(--pro-soft); border-color: var(--pro); color: var(--fg); }
+  .eval-toggles .eval-con[aria-pressed="true"] { background: var(--con-soft); border-color: var(--con); color: var(--fg); }
+  table.data.show-pro tbody tr > td[data-eval="pro"], table.data.show-pro tbody tr:hover > td[data-eval="pro"] { background: var(--pro-soft); }
+  table.data.show-con tbody tr > td[data-eval="con"], table.data.show-con tbody tr:hover > td[data-eval="con"] { background: var(--con-soft); }
+  .eval-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .datatable-wrapper .datatable-top { padding: 0 0 .6rem; }
   .datatable-wrapper .datatable-bottom { padding: .6rem 0 0; }
   .datatable-wrapper .datatable-container, .datatable-wrapper.no-header .datatable-container, .datatable-wrapper.no-footer .datatable-container { border: 0; overflow-x: auto; }
@@ -362,7 +379,7 @@
   @media (prefers-reduced-motion: reduce) { .sim-stage [data-sim-at], .sim-stage .sim-changed, .sim-stage [data-sim-at].sim-changed { animation: none; } .sim-stage .sim-changed { background-color: var(--accent-soft); } }   /* no fade: keep a quiet tint */
   @media print {
     :root, [data-theme] { --bg: #fff; --bg-soft: #fff; --bg-muted: #f0f0f3; --fg: #000; --fg-soft: #333; }
-    #theme-toggle, nav#toc, .controls, .stepper-controls, #tip, .datatable-top, .datatable-bottom { display: none !important; }
+    #theme-toggle, nav#toc, .controls, .stepper-controls, .eval-toggles, #tip, .datatable-top, .datatable-bottom { display: none !important; }
     body:not(.level-expert) [data-level="expert"] { display: block; }
     .stepper .step-off { opacity: 1; }
     .step-mark { display: none; }
@@ -592,8 +609,8 @@ flowchart LR
   "use strict";
   var ko = (document.documentElement.lang || "").toLowerCase().indexOf("ko") === 0;
   var T = ko
-    ? { basic: "기본 설명", expert: "자세히", search: "표에서 찾기", prev: "이전", next: "다음", all: "전체 보기", toc: "목차", light: "라이트", dark: "다크", noRows: "찾는 행이 없습니다", info: "{rows}개 행", chartOff: "차트를 불러오지 못해 데이터 표로 보여 줍니다.", play: "▶ 재생", pause: "❚❚ 멈춤", reset: "처음 값으로", restart: "처음 단계로" }
-    : { basic: "Basic", expert: "Expert", search: "Search table", prev: "Previous", next: "Next", all: "Show all", toc: "Contents", light: "Light", dark: "Dark", noRows: "No matching rows", info: "{rows} rows", chartOff: "Chart library unavailable; showing the data table instead.", play: "▶ Play", pause: "❚❚ Pause", reset: "Reset", restart: "Start over" };
+    ? { basic: "기본 설명", expert: "자세히", search: "표에서 찾기", prev: "이전", next: "다음", all: "전체 보기", toc: "목차", light: "라이트", dark: "다크", noRows: "찾는 행이 없습니다", info: "{rows}개 행", chartOff: "차트를 불러오지 못해 데이터 표로 보여 줍니다.", play: "▶ 재생", pause: "❚❚ 멈춤", reset: "처음 값으로", restart: "처음 단계로", pro: "강점", con: "약점" }
+    : { basic: "Basic", expert: "Expert", search: "Search table", prev: "Previous", next: "Next", all: "Show all", toc: "Contents", light: "Light", dark: "Dark", noRows: "No matching rows", info: "{rows} rows", chartOff: "Chart library unavailable; showing the data table instead.", play: "▶ Play", pause: "❚❚ Pause", reset: "Reset", restart: "Start over", pro: "Pros", con: "Cons" };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var css = function (name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); };
   var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -785,6 +802,36 @@ flowchart LR
     while (cap.firstChild) title.appendChild(cap.firstChild);
     table.removeChild(cap); table.setAttribute("aria-labelledby", title.id);
     wrap.parentNode.insertBefore(title, wrap);
+  });
+
+  /* Pros / cons toggles for tables with data-eval cells. Each toggle tints its cells and adds hidden "강점:"/"약점:" text
+     for screen readers; both can be on at once. They sit at the right end of the caption line. */
+  $$("table.data").filter(function (t) { return t.querySelector("[data-eval]"); }).forEach(function (table) {
+    var wrap = table.closest(".table-wrap") || table, bar = document.createElement("div");
+    bar.className = "eval-toggles";
+    ["pro", "con"].forEach(function (kind) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "eval-" + kind; b.setAttribute("aria-pressed", "false");
+      b.innerHTML = '<span class="sw" aria-hidden="true"></span>' + T[kind];
+      b.addEventListener("click", function () {
+        var on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        table.classList.toggle("show-" + kind, on);
+        table.classList.toggle("evaluating", table.classList.contains("show-pro") || table.classList.contains("show-con"));
+        $$('[data-eval="' + kind + '"]', table).forEach(function (cell) {
+          var sr = cell.querySelector(".eval-sr");
+          if (on && !sr) { sr = document.createElement("span"); sr.className = "eval-sr"; sr.textContent = T[kind] + ": "; cell.insertBefore(sr, cell.firstChild); }
+          if (!on && sr) cell.removeChild(sr);
+        });
+      });
+      bar.appendChild(b);
+    });
+    var title = wrap.previousElementSibling;
+    if (title && title.classList.contains("table-caption")) {
+      var head = document.createElement("div");
+      head.className = "table-head";
+      wrap.parentNode.insertBefore(head, title); head.appendChild(title); head.appendChild(bar);
+    } else wrap.parentNode.insertBefore(bar, wrap);
   });
 
   /* ---------- Charts: Chart.js from a small spec ---------- */
