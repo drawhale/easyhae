@@ -974,6 +974,12 @@ flowchart LR
       svg.addEventListener("focusout", function () { highlight(null); });
     }
   }
+  // Text is drawn at 15px; below this scale it falls under ~12px, too small to read on a phone.
+  var MERMAID_MIN_SCALE = 0.8, FLOW_LR = /^(\s*(?:flowchart|graph)\s+)(?:LR|RL)\b/m;
+  function mermaidScale(pre) {
+    var svg = pre.querySelector("svg"), vb = svg && svg.viewBox.baseVal;
+    return vb && vb.width ? Math.min(1, pre.clientWidth / vb.width) : 1;
+  }
   function initMermaid() {
     var pres = $$("pre.mermaid"); if (!pres.length) return;
     // Mermaid auto-renders every unprocessed .mermaid on import, racing this renderer.
@@ -986,9 +992,18 @@ flowchart LR
       return pres.reduce(function (done, pre, i) {
         return done.then(function () {
           return mermaid.render("easyhae-mmd-" + i, srcs[i]).then(function (out) {
-            pre.innerHTML = out.svg; pre.setAttribute("data-processed", "true");
+            pre.innerHTML = out.svg;
+            // A wide diagram shrunk to a phone screen makes its text unreadable.
+            // A left-right flowchart is redrawn top-down; anything still too small keeps a readable size and scrolls sideways.
+            if (mermaidScale(pre) < MERMAID_MIN_SCALE && FLOW_LR.test(srcs[i])) {
+              return mermaid.render("easyhae-mmd-" + i + "-td", srcs[i].replace(FLOW_LR, "$1TD")).then(function (o2) { pre.innerHTML = o2.svg; });
+            }
+          }).then(function () {
+            var svg = pre.querySelector("svg"), vb = svg && svg.viewBox.baseVal;
+            if (vb && vb.width && mermaidScale(pre) < MERMAID_MIN_SCALE) svg.style.minWidth = Math.round(vb.width * MERMAID_MIN_SCALE) + "px";
+            pre.setAttribute("data-processed", "true");
             decorateMermaid(pre);
-          }, function (err) { console.error("Mermaid diagram " + (i + 1) + ":", err); /* source text stays visible */ });
+          }).catch(function (err) { console.error("Mermaid diagram " + (i + 1) + ":", err); /* source text stays visible */ });
         });
       }, Promise.resolve()).then(function () { document.dispatchEvent(new Event("easyhae:rendered")); });
     }).catch(function (err) { console.error("Mermaid failed to load:", err); /* source text stays visible */ });
