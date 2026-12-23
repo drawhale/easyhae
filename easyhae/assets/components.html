@@ -508,6 +508,64 @@ flowchart LR
       <!-- Simulator: use when the answer depends on an input the reader should try. The scenario table is the static view,
            the presets (click a row), and a self-check: each [data-sim-expect] cell must match what the function returns. -->
       <section>
+        <h2 id="charts" data-toc="More charts">Most loads are fast; the slow tail is checkout and search</h2>
+        <p class="form-tag"><small>Form: Histogram, multi-series line, doughnut, scatter · <code>script.chart-spec "type": "bar" (bins) | "line" | "doughnut" | "scatter"</code></small></p>
+        <figure>
+          <div class="fig-title">Two in three product-page loads finish within 50 ms</div>
+          <div class="fig-sub">Share of loads by time, 50 ms bins, Dec 2026</div>
+          <div class="chart-box"><canvas data-chart aria-label="Histogram of load times: 62% under 50 ms" role="img"></canvas></div>
+          <script type="application/json" class="chart-spec">
+            {"type": "bar", "labels": ["0–50 ms", "50–100", "100–150", "150–200", "200+"],
+             "series": [{"name": "Share of loads", "data": [62, 21, 7, 4, 6]}], "unit": "%"}
+          </script>
+          <details class="chart-data"><summary>Data table</summary>
+            <table class="data"><thead><tr><th>Load time</th><th class="num">Share (%)</th></tr></thead>
+              <tbody><tr><td>0–50 ms</td><td class="num">62</td></tr><tr><td>50–100 ms</td><td class="num">21</td></tr><tr><td>100–150 ms</td><td class="num">7</td></tr><tr><td>150–200 ms</td><td class="num">4</td></tr><tr><td>200 ms or more</td><td class="num">6</td></tr></tbody></table>
+          </details>
+        </figure>
+        <figure>
+          <div class="fig-title">Product pages climbed to 85% hits; search stays near 30%</div>
+          <div class="fig-sub">Weekly cache hit rate (%), last six weeks</div>
+          <div class="chart-box"><canvas data-chart aria-label="Hit rate by week: product rises to 85%, search stays near 30%" role="img"></canvas></div>
+          <script type="application/json" class="chart-spec">
+            {"type": "line", "labels": ["W1", "W2", "W3", "W4", "W5", "W6"],
+             "series": [{"name": "Product", "data": [61, 66, 72, 78, 83, 85]}, {"name": "Search", "data": [28, 30, 29, 31, 30, 31]}],
+             "highlight": "Product", "unit": "%", "yMin": 0, "yMax": 100, "threshold": {"value": 80, "label": "Target 80%"}}
+          </script>
+          <details class="chart-data"><summary>Data table</summary>
+            <table class="data"><thead><tr><th>Week</th><th class="num">Product (%)</th><th class="num">Search (%)</th></tr></thead>
+              <tbody><tr><td>W1</td><td class="num">61</td><td class="num">28</td></tr><tr><td>W2</td><td class="num">66</td><td class="num">30</td></tr><tr><td>W3</td><td class="num">72</td><td class="num">29</td></tr><tr><td>W4</td><td class="num">78</td><td class="num">31</td></tr><tr><td>W5</td><td class="num">83</td><td class="num">30</td></tr><tr><td>W6</td><td class="num">85</td><td class="num">31</td></tr></tbody></table>
+          </details>
+        </figure>
+        <figure>
+          <div class="fig-title">The cache answers 85 of every 100 product-page requests</div>
+          <div class="fig-sub">Product-page requests by where they were answered, Dec 2026</div>
+          <div class="chart-box h-sm"><canvas data-chart aria-label="85% answered by cache, 15% by server" role="img"></canvas></div>
+          <script type="application/json" class="chart-spec">
+            {"type": "doughnut", "labels": ["Cache", "Server"], "series": [{"name": "Requests", "data": [85, 15]}], "unit": "%"}
+          </script>
+          <details class="chart-data"><summary>Data table</summary>
+            <table class="data"><thead><tr><th>Answered by</th><th class="num">Share (%)</th></tr></thead>
+              <tbody><tr><td>Cache</td><td class="num">85</td></tr><tr><td>Server</td><td class="num">15</td></tr></tbody></table>
+          </details>
+        </figure>
+        <figure>
+          <div class="fig-title">Bigger pages load slower, but checkout is slow for another reason</div>
+          <div class="fig-sub">Page size vs. median load time, one point per page type; further right is bigger, further up is slower</div>
+          <div class="chart-box"><canvas data-chart aria-label="Scatter of page size against load time; checkout is an outlier" role="img"></canvas></div>
+          <script type="application/json" class="chart-spec">
+            {"type": "scatter", "xLabel": "Page size (KB)", "yLabel": "Median load (ms)", "xUnit": " KB", "unit": " ms", "xMin": 0, "xMax": 350, "yMin": 0,
+             "series": [{"name": "Page types", "data": [[120, 40], [180, 55], [240, 95], [300, 120], [90, 260, "Search"], {"x": 60, "y": 410, "label": "Checkout"}]}],
+             "highlight": "Checkout"}
+          </script>
+          <details class="chart-data"><summary>Data table</summary>
+            <table class="data"><thead><tr><th>Page type</th><th class="num">Size (KB)</th><th class="num">Median load (ms)</th></tr></thead>
+              <tbody><tr><td>Product</td><td class="num">120</td><td class="num">40</td></tr><tr><td>Home</td><td class="num">180</td><td class="num">55</td></tr><tr><td>Category</td><td class="num">240</td><td class="num">95</td></tr><tr><td>Brand</td><td class="num">300</td><td class="num">120</td></tr><tr><td>Search</td><td class="num">90</td><td class="num">260</td></tr><tr><td>Checkout</td><td class="num">60</td><td class="num">410</td></tr></tbody></table>
+          </details>
+        </figure>
+      </section>
+
+      <section>
         <h2 id="try" data-toc="Simulator">Every 10 points of hit rate saves about 38 ms</h2>
         <p class="form-tag"><small>Form: Simulator · <code>figure.sim</code></small></p>
         <figure class="sim" id="sim-hit">
@@ -985,6 +1043,10 @@ gitGraph
           ctx.textAlign = "center"; ctx.textBaseline = "bottom";
           meta.data.forEach(function (el, i) { var v = ds.data[i]; if (v != null) ctx.fillText(v.toLocaleString() + (spec.unit || ""), el.x, el.y - 9); });
         }
+        if (spec.type === "scatter") {
+          ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          meta.data.forEach(function (el, i) { var d = ds.data[i]; if (d && d.label) ctx.fillText(d.label, el.x + 9, el.y); });
+        }
         if (spec.type === "line" && chart.data.datasets.length > 1) {
           var last = meta.data[meta.data.length - 1]; if (!last) return;
           ctx.fillStyle = ds.borderColor; ctx.textAlign = "left"; ctx.textBaseline = "middle";
@@ -1015,6 +1077,15 @@ gitGraph
       }
       var ds = { label: s.name, data: s.data, backgroundColor: colors, borderColor: colors, borderWidth: spec.type === "line" ? 2.5 : 0, borderRadius: spec.type === "bar" ? 4 : 0, pointRadius: spec.type === "line" ? 4 : 0, pointHoverRadius: 7, tension: 0 };
       if (spec.type === "line" && spec.highlight != null && s.name !== spec.highlight && !single) { ds.borderColor = ds.backgroundColor = muted; ds.borderWidth = 1.8; }
+      if (spec.type === "scatter") {
+        // Points as [x, y], [x, y, "label"] or {x, y, label}; a labelled point gets a direct label. highlight names a point label (one series) or a series.
+        ds.data = s.data.map(function (d) { return Array.isArray(d) ? { x: d[0], y: d[1], label: d[2] } : d; });
+        ds.pointRadius = 5; ds.pointHoverRadius = 7; ds.borderWidth = 0;
+        if (spec.highlight != null) {
+          if (single) ds.backgroundColor = ds.borderColor = ds.data.map(function (d) { return d.label === spec.highlight ? accent : muted; });
+          else if (s.name !== spec.highlight) ds.backgroundColor = ds.borderColor = muted;
+        }
+      }
       if (spec.type === "doughnut") { ds.backgroundColor = spec.labels.map(function (_, j) { return palette()[j % 4]; }); ds.borderColor = css("--bg"); ds.borderWidth = 2; }
       return ds;
     });
@@ -1022,6 +1093,13 @@ gitGraph
     if (spec.type !== "doughnut") {
       var valueAxis = { beginAtZero: spec.type === "bar" || spec.yMin === 0, min: spec.yMin, max: spec.yMax, grid: { color: line }, border: { display: false }, ticks: { color: soft, callback: function (v) { return v.toLocaleString() + (spec.unit || ""); } } };
       var catAxis = { grid: { display: false }, border: { color: css("--line-strong") }, ticks: { color: fg, font: { size: 13 } } };
+      if (spec.type === "scatter") {
+        // Two value axes, each named; neither is forced to start at zero unless xMin / yMin says so.
+        var title = function (t) { return { display: !!t, text: t, color: soft }; };
+        valueAxis.beginAtZero = spec.yMin === 0; valueAxis.title = title(spec.yLabel);
+        catAxis = { type: "linear", min: spec.xMin, max: spec.xMax, beginAtZero: spec.xMin === 0, grid: { color: line }, border: { color: css("--line-strong") }, title: title(spec.xLabel),
+          ticks: { color: soft, callback: function (v) { return v.toLocaleString() + (spec.xUnit || ""); } } };
+      }
       if (spec.horizontal) { scales.x = valueAxis; scales.y = catAxis; } else { scales.y = valueAxis; scales.x = catAxis; }
       if (spec.stacked) { scales.x.stacked = true; scales.y.stacked = true; }
     }
@@ -1031,12 +1109,12 @@ gitGraph
       options: {
         indexAxis: spec.horizontal ? "y" : "x", responsive: true, maintainAspectRatio: false,
         animation: reduceMotion ? false : { duration: 500 },
-        layout: { padding: { right: spec.type === "line" ? 80 : (spec.horizontal ? 60 : 8), top: 18 } },
+        layout: { padding: { right: spec.type === "line" ? 80 : (spec.horizontal || spec.type === "scatter" ? 60 : 8), top: 18 } },
         interaction: { mode: spec.type === "line" ? "index" : "nearest", intersect: spec.type !== "line" },
         plugins: {
-          legend: { display: spec.type === "doughnut" || (spec.type === "bar" && !single), labels: { color: fg, usePointStyle: true } },
+          legend: { display: spec.type === "doughnut" || ((spec.type === "bar" || spec.type === "scatter") && !single), labels: { color: fg, usePointStyle: true } },
           tooltip: { backgroundColor: fg, titleColor: css("--bg"), bodyColor: css("--bg"), padding: 10, cornerRadius: 8,
-            callbacks: { label: function (c) { var v = c.parsed && typeof c.parsed === "object" ? (spec.horizontal ? c.parsed.x : c.parsed.y) : c.parsed; return " " + c.dataset.label + ": " + (v != null ? v.toLocaleString() : "") + (spec.unit || ""); } } }
+            callbacks: { label: function (c) { if (spec.type === "scatter") { var r = c.raw || {}; return " " + (r.label || c.dataset.label) + ": " + r.x.toLocaleString() + (spec.xUnit || "") + ", " + r.y.toLocaleString() + (spec.unit || ""); } var v = c.parsed && typeof c.parsed === "object" ? (spec.horizontal ? c.parsed.x : c.parsed.y) : c.parsed; return " " + c.dataset.label + ": " + (v != null ? v.toLocaleString() : "") + (spec.unit || ""); } } }
         },
         scales: scales
       }

@@ -233,11 +233,15 @@ def lint(path):
     for i, raw_spec in enumerate(p.chart_specs, 1):
         try:
             spec = json.loads(raw_spec)
-            if spec.get("type") not in ("bar", "line", "doughnut"):
-                errors.append(f"chart {i}: type must be bar, line, or doughnut")
+            if spec.get("type") not in ("bar", "line", "doughnut", "scatter"):
+                errors.append(f"chart {i}: type must be bar, line, doughnut, or scatter")
             labels = spec.get("labels") or []
             for sr in spec.get("series") or []:
-                if len(sr.get("data") or []) != len(labels):
+                if spec.get("type") == "scatter":
+                    bad = [d for d in sr.get("data") or [] if not ((isinstance(d, list) and len(d) in (2, 3)) or (isinstance(d, dict) and "x" in d and "y" in d))]
+                    if bad:
+                        errors.append(f"chart {i}: series '{sr.get('name')}' has points that are not [x, y], [x, y, label] or {{x, y}}: {bad[:2]}")
+                elif len(sr.get("data") or []) != len(labels):
                     errors.append(f"chart {i}: series '{sr.get('name')}' has {len(sr.get('data') or [])} values for {len(labels)} labels")
             if not spec.get("series"):
                 errors.append(f"chart {i}: no series")

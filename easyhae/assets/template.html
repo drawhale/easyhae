@@ -896,6 +896,10 @@ flowchart LR
           ctx.textAlign = "center"; ctx.textBaseline = "bottom";
           meta.data.forEach(function (el, i) { var v = ds.data[i]; if (v != null) ctx.fillText(v.toLocaleString() + (spec.unit || ""), el.x, el.y - 9); });
         }
+        if (spec.type === "scatter") {
+          ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          meta.data.forEach(function (el, i) { var d = ds.data[i]; if (d && d.label) ctx.fillText(d.label, el.x + 9, el.y); });
+        }
         if (spec.type === "line" && chart.data.datasets.length > 1) {
           var last = meta.data[meta.data.length - 1]; if (!last) return;
           ctx.fillStyle = ds.borderColor; ctx.textAlign = "left"; ctx.textBaseline = "middle";
@@ -926,6 +930,15 @@ flowchart LR
       }
       var ds = { label: s.name, data: s.data, backgroundColor: colors, borderColor: colors, borderWidth: spec.type === "line" ? 2.5 : 0, borderRadius: spec.type === "bar" ? 4 : 0, pointRadius: spec.type === "line" ? 4 : 0, pointHoverRadius: 7, tension: 0 };
       if (spec.type === "line" && spec.highlight != null && s.name !== spec.highlight && !single) { ds.borderColor = ds.backgroundColor = muted; ds.borderWidth = 1.8; }
+      if (spec.type === "scatter") {
+        // Points as [x, y], [x, y, "label"] or {x, y, label}; a labelled point gets a direct label. highlight names a point label (one series) or a series.
+        ds.data = s.data.map(function (d) { return Array.isArray(d) ? { x: d[0], y: d[1], label: d[2] } : d; });
+        ds.pointRadius = 5; ds.pointHoverRadius = 7; ds.borderWidth = 0;
+        if (spec.highlight != null) {
+          if (single) ds.backgroundColor = ds.borderColor = ds.data.map(function (d) { return d.label === spec.highlight ? accent : muted; });
+          else if (s.name !== spec.highlight) ds.backgroundColor = ds.borderColor = muted;
+        }
+      }
       if (spec.type === "doughnut") { ds.backgroundColor = spec.labels.map(function (_, j) { return palette()[j % 4]; }); ds.borderColor = css("--bg"); ds.borderWidth = 2; }
       return ds;
     });
@@ -933,6 +946,13 @@ flowchart LR
     if (spec.type !== "doughnut") {
       var valueAxis = { beginAtZero: spec.type === "bar" || spec.yMin === 0, min: spec.yMin, max: spec.yMax, grid: { color: line }, border: { display: false }, ticks: { color: soft, callback: function (v) { return v.toLocaleString() + (spec.unit || ""); } } };
       var catAxis = { grid: { display: false }, border: { color: css("--line-strong") }, ticks: { color: fg, font: { size: 13 } } };
+      if (spec.type === "scatter") {
+        // Two value axes, each named; neither is forced to start at zero unless xMin / yMin says so.
+        var title = function (t) { return { display: !!t, text: t, color: soft }; };
+        valueAxis.beginAtZero = spec.yMin === 0; valueAxis.title = title(spec.yLabel);
+        catAxis = { type: "linear", min: spec.xMin, max: spec.xMax, beginAtZero: spec.xMin === 0, grid: { color: line }, border: { color: css("--line-strong") }, title: title(spec.xLabel),
+          ticks: { color: soft, callback: function (v) { return v.toLocaleString() + (spec.xUnit || ""); } } };
+      }
       if (spec.horizontal) { scales.x = valueAxis; scales.y = catAxis; } else { scales.y = valueAxis; scales.x = catAxis; }
       if (spec.stacked) { scales.x.stacked = true; scales.y.stacked = true; }
     }
@@ -942,12 +962,12 @@ flowchart LR
       options: {
         indexAxis: spec.horizontal ? "y" : "x", responsive: true, maintainAspectRatio: false,
         animation: reduceMotion ? false : { duration: 500 },
-        layout: { padding: { right: spec.type === "line" ? 80 : (spec.horizontal ? 60 : 8), top: 18 } },
+        layout: { padding: { right: spec.type === "line" ? 80 : (spec.horizontal || spec.type === "scatter" ? 60 : 8), top: 18 } },
         interaction: { mode: spec.type === "line" ? "index" : "nearest", intersect: spec.type !== "line" },
         plugins: {
-          legend: { display: spec.type === "doughnut" || (spec.type === "bar" && !single), labels: { color: fg, usePointStyle: true } },
+          legend: { display: spec.type === "doughnut" || ((spec.type === "bar" || spec.type === "scatter") && !single), labels: { color: fg, usePointStyle: true } },
           tooltip: { backgroundColor: fg, titleColor: css("--bg"), bodyColor: css("--bg"), padding: 10, cornerRadius: 8,
-            callbacks: { label: function (c) { var v = c.parsed && typeof c.parsed === "object" ? (spec.horizontal ? c.parsed.x : c.parsed.y) : c.parsed; return " " + c.dataset.label + ": " + (v != null ? v.toLocaleString() : "") + (spec.unit || ""); } } }
+            callbacks: { label: function (c) { if (spec.type === "scatter") { var r = c.raw || {}; return " " + (r.label || c.dataset.label) + ": " + r.x.toLocaleString() + (spec.xUnit || "") + ", " + r.y.toLocaleString() + (spec.unit || ""); } var v = c.parsed && typeof c.parsed === "object" ? (spec.horizontal ? c.parsed.x : c.parsed.y) : c.parsed; return " " + c.dataset.label + ": " + (v != null ? v.toLocaleString() : "") + (spec.unit || ""); } } }
         },
         scales: scales
       }

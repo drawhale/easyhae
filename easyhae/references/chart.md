@@ -108,6 +108,7 @@ For general readers, **familiar charts (bar, line, simple pie) beat novel ones.*
 - **Label only outliers or points of interest.**
 - Bubble size (third variable) is read as area, inaccurate; for impressions only.
 - General readers may find scatters unfamiliar; add "further up and right means…".
+- Template: `"type": "scatter"` with named axes (`xLabel`, `yLabel`); give `label` only to the points the text mentions (SKILL.md step 7).
 
 ### 2.6 Distribution
 | Chart | Strength | Caution |
@@ -117,6 +118,8 @@ For general readers, **familiar charts (bar, line, simple pie) beat novel ones.*
 | Dot plot / beeswarm | Shows every point | Overlaps with lots of data |
 | Violin | Shape + group comparison | Expert readers |
 | Ridgeline | Compare many distribution shapes | Shape, not values |
+
+**Template:** a histogram is a vertical `bar` chart with the bins as `labels`, in order, equal width. Say the bin width in `.fig-sub`. The other distribution charts aren't available; describe the spread in a sentence (median, range, where most values fall) next to the histogram.
 
 **Don't show only the mean.** Same mean, very different distributions (Anscombe 1973; Datasaurus, Matejka & Fitzmaurice 2017).
 
@@ -196,7 +199,7 @@ For general readers, **familiar charts (bar, line, simple pie) beat novel ones.*
   - **reference line**: `threshold: {value, label}` for a target or limit.
   - **sorting**: order `labels`/`data` yourself (by value unless there's a natural order).
 - Pick the height class by content: `chart-box h-sm` (≤ 3 bars), default (most charts), `h-lg` (many categories).
-- Chart.js covers bar, line, and doughnut. For other chart types (slopegraph, dumbbell, waterfall, small multiples), approximate with a supported type (a slopegraph is a two-point line chart; a dumbbell can be a table with in-cell values), or say in the report that the ideal chart type wasn't available.
+- The template covers bar (including histograms), line, doughnut, and scatter. For other chart types (slopegraph, dumbbell, waterfall, small multiples), approximate with a supported type (a slopegraph is a two-point line chart; a dumbbell can be a table with in-cell values), or say in the report that the ideal chart type wasn't available.
 - **Always include the numbers as a table** in `<details class="chart-data">`. It is the accessible alternative, the offline fallback (the template opens it automatically when Chart.js can't load), and where readers verify the values.
 - `.fig-title` states the conclusion; `.fig-sub` gives units and period. Sources go in the final `section.sources` (SKILL.md step 7).
 

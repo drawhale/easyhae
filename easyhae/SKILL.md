@@ -141,7 +141,7 @@ The template ships the visual system, so don't restyle it per page:
 **Chart spec** (the template maps it to Chart.js with theme colors, direct value labels, and themed tooltips):
 
 ```json
-{"type": "bar | line | doughnut", "labels": ["A", "B"],
+{"type": "bar | line | doughnut | scatter", "labels": ["A", "B"],
  "series": [{"name": "Revenue", "data": [12, 30], "color": "c1 | c2 | c3 | c4 | accent | muted (optional)"}],
  "horizontal": false, "highlight": "B", "unit": "%", "stacked": false,
  "yMin": 0, "yMax": 100, "threshold": {"value": 85, "label": "Target 85"}, "valueLabels": true}
@@ -150,6 +150,8 @@ The template ships the visual system, so don't restyle it per page:
 - `highlight` takes a label (one-series bar) or a series name (line). It colors that one in the accent and the rest gray.
 - Bars always start at zero.
 - Line charts with several series get direct end labels instead of a legend.
+- A histogram is a vertical bar chart whose `labels` are the bins in order ("0–1 h", "1–2 h", …), one series, no `highlight` unless one bin is the point.
+- Scatter: no `labels`; each series' `data` holds points as `[x, y]`, `[x, y, "label"]` or `{"x": 120, "y": 3, "label": "FR-12"}`. Add `"xLabel"`, `"yLabel"` (axis names, required in practice), optional `"xUnit"`, `"xMin"`, `"xMax"`. A point with a `label` is labelled on the chart, so label only the outliers or points the text talks about; `highlight` names one such label (or a series) to color it with the accent.
 
 **Mermaid rules** (read `references/diagram.md` §5):
 - Use `flowchart TD` (top-down) when a diagram has more than ~4 nodes or long labels. Wide `LR` diagrams shrink their text on narrow screens.

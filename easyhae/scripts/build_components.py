@@ -109,6 +109,66 @@ gitGraph
 '''
 
 
+CHARTS = """
+      <section>
+        <h2 id="charts" data-toc="More charts">Most loads are fast; the slow tail is checkout and search</h2>
+""" + tag("Histogram, multi-series line, doughnut, scatter", 'script.chart-spec "type": "bar" (bins) | "line" | "doughnut" | "scatter"') + """        <figure>
+          <div class="fig-title">Two in three product-page loads finish within 50 ms</div>
+          <div class="fig-sub">Share of loads by time, 50 ms bins, Dec 2026</div>
+          <div class="chart-box"><canvas data-chart aria-label="Histogram of load times: 62% under 50 ms" role="img"></canvas></div>
+          <script type="application/json" class="chart-spec">
+            {"type": "bar", "labels": ["0–50 ms", "50–100", "100–150", "150–200", "200+"],
+             "series": [{"name": "Share of loads", "data": [62, 21, 7, 4, 6]}], "unit": "%"}
+          </script>
+          <details class="chart-data"><summary>Data table</summary>
+            <table class="data"><thead><tr><th>Load time</th><th class="num">Share (%)</th></tr></thead>
+              <tbody><tr><td>0–50 ms</td><td class="num">62</td></tr><tr><td>50–100 ms</td><td class="num">21</td></tr><tr><td>100–150 ms</td><td class="num">7</td></tr><tr><td>150–200 ms</td><td class="num">4</td></tr><tr><td>200 ms or more</td><td class="num">6</td></tr></tbody></table>
+          </details>
+        </figure>
+        <figure>
+          <div class="fig-title">Product pages climbed to 85% hits; search stays near 30%</div>
+          <div class="fig-sub">Weekly cache hit rate (%), last six weeks</div>
+          <div class="chart-box"><canvas data-chart aria-label="Hit rate by week: product rises to 85%, search stays near 30%" role="img"></canvas></div>
+          <script type="application/json" class="chart-spec">
+            {"type": "line", "labels": ["W1", "W2", "W3", "W4", "W5", "W6"],
+             "series": [{"name": "Product", "data": [61, 66, 72, 78, 83, 85]}, {"name": "Search", "data": [28, 30, 29, 31, 30, 31]}],
+             "highlight": "Product", "unit": "%", "yMin": 0, "yMax": 100, "threshold": {"value": 80, "label": "Target 80%"}}
+          </script>
+          <details class="chart-data"><summary>Data table</summary>
+            <table class="data"><thead><tr><th>Week</th><th class="num">Product (%)</th><th class="num">Search (%)</th></tr></thead>
+              <tbody><tr><td>W1</td><td class="num">61</td><td class="num">28</td></tr><tr><td>W2</td><td class="num">66</td><td class="num">30</td></tr><tr><td>W3</td><td class="num">72</td><td class="num">29</td></tr><tr><td>W4</td><td class="num">78</td><td class="num">31</td></tr><tr><td>W5</td><td class="num">83</td><td class="num">30</td></tr><tr><td>W6</td><td class="num">85</td><td class="num">31</td></tr></tbody></table>
+          </details>
+        </figure>
+        <figure>
+          <div class="fig-title">The cache answers 85 of every 100 product-page requests</div>
+          <div class="fig-sub">Product-page requests by where they were answered, Dec 2026</div>
+          <div class="chart-box h-sm"><canvas data-chart aria-label="85% answered by cache, 15% by server" role="img"></canvas></div>
+          <script type="application/json" class="chart-spec">
+            {"type": "doughnut", "labels": ["Cache", "Server"], "series": [{"name": "Requests", "data": [85, 15]}], "unit": "%"}
+          </script>
+          <details class="chart-data"><summary>Data table</summary>
+            <table class="data"><thead><tr><th>Answered by</th><th class="num">Share (%)</th></tr></thead>
+              <tbody><tr><td>Cache</td><td class="num">85</td></tr><tr><td>Server</td><td class="num">15</td></tr></tbody></table>
+          </details>
+        </figure>
+        <figure>
+          <div class="fig-title">Bigger pages load slower, but checkout is slow for another reason</div>
+          <div class="fig-sub">Page size vs. median load time, one point per page type; further right is bigger, further up is slower</div>
+          <div class="chart-box"><canvas data-chart aria-label="Scatter of page size against load time; checkout is an outlier" role="img"></canvas></div>
+          <script type="application/json" class="chart-spec">
+            {"type": "scatter", "xLabel": "Page size (KB)", "yLabel": "Median load (ms)", "xUnit": " KB", "unit": " ms", "xMin": 0, "xMax": 350, "yMin": 0,
+             "series": [{"name": "Page types", "data": [[120, 40], [180, 55], [240, 95], [300, 120], [90, 260, "Search"], {"x": 60, "y": 410, "label": "Checkout"}]}],
+             "highlight": "Checkout"}
+          </script>
+          <details class="chart-data"><summary>Data table</summary>
+            <table class="data"><thead><tr><th>Page type</th><th class="num">Size (KB)</th><th class="num">Median load (ms)</th></tr></thead>
+              <tbody><tr><td>Product</td><td class="num">120</td><td class="num">40</td></tr><tr><td>Home</td><td class="num">180</td><td class="num">55</td></tr><tr><td>Category</td><td class="num">240</td><td class="num">95</td></tr><tr><td>Brand</td><td class="num">300</td><td class="num">120</td></tr><tr><td>Search</td><td class="num">90</td><td class="num">260</td></tr><tr><td>Checkout</td><td class="num">60</td><td class="num">410</td></tr></tbody></table>
+          </details>
+        </figure>
+      </section>
+"""
+
+
 def main():
     s = TEMPLATE.read_text()
     s = s.replace("<title>Caching makes repeat page loads about 10× faster</title>",
@@ -123,6 +183,10 @@ def main():
             raise SystemExit("template section #%s not found" % sid)
         h2 = re.sub(r' data-toc="[^"]*"', "", m.group(1)).replace('<h2 id="%s"' % sid, '<h2 id="%s" data-toc="%s"' % (sid, toc), 1)
         s = s[:m.start()] + h2 + tag(form, markup) + s[m.end():]
+    try_anchor = '\n      <section>\n        <h2 id="try"'
+    if try_anchor not in s:
+        raise SystemExit("simulator section not found")
+    s = s.replace(try_anchor, CHARTS + try_anchor, 1)
     anchor = '\n      <section>\n        <h2 id="faq"'
     if anchor not in s:
         raise SystemExit("FAQ section not found")
