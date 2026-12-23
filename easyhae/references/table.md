@@ -131,24 +131,25 @@ Always choose a default sort; avoid "insertion order".
 | Sparklines (Tufte) | A trend per row |
 | Status icons | Status with shape or text, not color only (color-blind safe) |
 
-### 8.1 Lane grid (tracks × time)
-Also called a swimlane timeline or rollout matrix. Rows are parallel tracks (teams, repos, platforms, services), columns are a few discrete points in time (releases, weeks, phases), and each cell is a short categorical state ("Launch", "Review", "Defect", "—"). The reader reads a row to follow one track and a column to see what happens together at one moment.
+### 8.1 State grid (items × steps)
+Also called a status matrix; with time as the columns, a swimlane timeline. Rows are items (people, teams, services, orders, platforms, features), columns are a few steps in a fixed order (points in time, stages, versions, scenarios), and each cell names the item's state at that step ("Done", "In review", "Blocked", "—"). Reading a row shows how one item's state changes; reading a column shows where every item stands at one step.
 
 | Fits | Use something else |
 |---|---|
-| Rollout or release plan per platform | Durations and overlaps that matter (start, end, length) → Gantt |
-| Scenario comparison: what each option does to the same tracks (one grid per option) | Numbers in the cells → plain table or heatmap table |
-| Migration schedule per service, feature availability per phase | One track only → numbered list or timeline |
-| On-call or shift rotation | More than ~6 columns on a phone → split by period |
+| Progress of several items through the same stages (tickets, applications, students) | Durations and overlaps that matter (start, end, length) → Gantt |
+| A plan or rollout per team, service or platform over a few dates | Numbers in the cells → plain table or heatmap table |
+| Scenario comparison: what each option does to the same items (one grid per option) | One item only → numbered list or timeline |
+| Before / during / after a change, per component | Columns with no order (unrelated attributes) → plain table |
+| | More than ~6 columns on a phone → split the steps |
 
 Rules:
+- **Columns in order.** Left to right is the order the steps happen in, so a row reads as a sequence of changes.
 - **States are few and named.** Up to four states plus empty; the word in the chip says the state, the fill only repeats it.
-- **One `key` state.** Fill only the event the takeaway is about (e.g. the launch); everything else stays soft or outlined.
-- **Caption = what changes**, e.g. "FE and mobile move to the 12/30 release", not "Release plan".
-- **Options as separate grids, same axes.** Stack them so the eye compares the same cell across options (small multiples). Put the chosen option last, as with comparison tables (§4 rule 7).
-- **Under each grid, one line on when it fits** ("Choose this when …") if the grids are options.
+- **One `key` state.** Fill only the state the takeaway is about (reached, launched, changed); everything else stays soft or outlined.
+- **Caption = what changes**, e.g. "Mobile catches up with web by week 3", not "Status by week".
+- **Options as separate grids, same axes.** Stack them so the eye compares the same cell across options (small multiples). Put the chosen option last, as with comparison tables (§4 rule 7), and add one line under each on when it fits.
 
-Markup and states: SKILL.md, "Lane grid" row. The first column stays fixed when the grid scrolls sideways.
+Markup and states: SKILL.md, "State grid" row. The first column stays fixed when the grid scrolls sideways.
 
 ---
 
@@ -170,5 +171,5 @@ Markup and states: SKILL.md, "Lane grid" row. The first column stays fixed when 
 - [ ] Numbers right-aligned, tabular, consistent decimals?
 - [ ] Units in headers?
 - [ ] Zero / N/A / no-data distinguished?
-- [ ] Lane grid: few named states, one `key`, same axes across option grids?
+- [ ] State grid: columns in order, few named states, one `key`, same axes across option grids?
 - [ ] Single highlight; title states the conclusion?

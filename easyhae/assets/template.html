@@ -13,7 +13,7 @@
     [data-link="key"]      linked highlight across text, diagram nodes, table rows
     [data-level="expert"]  Basic / Expert toggle  .stepper   step-through (data-step on elements or via Mermaid data-steps)
     main h2[id]            auto TOC               #theme-toggle  light/dark, remembered
-    table.data.lanes       lane grid: tracks × time, td[data-state="key|on|partial|risk"] chips
+    table.data.states      state grid: items × ordered steps, td[data-state="key|on|partial|risk"] chips
 -->
 <html lang="en" data-theme="light">
 <head>
@@ -213,23 +213,23 @@
   table.data.show-pro tbody tr > td[data-eval="pro"], table.data.show-pro tbody tr:hover > td[data-eval="pro"] { background: var(--pro-soft); }
   table.data.show-con tbody tr > td[data-eval="con"], table.data.show-con tbody tr:hover > td[data-eval="con"] { background: var(--con-soft); }
   .eval-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  /* Lane grid: lanes as rows, a few points in time as columns, a short state chip per cell.
+  /* State grid: items as rows, ordered steps (time, stage, version, scenario) as columns, a short state chip per cell.
      Every chip carries its word, so the fill only repeats what the text says (never color alone). A transparent border is the gap between chips. */
-  table.data.lanes th[scope="row"] { width: 5.5rem; font-weight: 700; vertical-align: middle; position: sticky; left: 0; z-index: 1; background: var(--bg); }
-  table.data.lanes thead th:first-child { width: 5.5rem; position: sticky; left: 0; z-index: 1; }
-  table.data.lanes thead th:not(:first-child) { text-align: center; white-space: normal; }
-  table.data.lanes tbody th { border-bottom: 0; }
-  table.data.lanes td { min-width: 5.5rem; padding: .5rem .4rem; text-align: center; vertical-align: middle; font-size: .9rem; color: var(--muted); border: .25rem solid transparent; background-clip: padding-box; border-radius: calc(var(--radius-sm) * .5 + .25rem); }
-  table.data.lanes tbody tr:hover td { background-color: transparent; }
+  table.data.states th[scope="row"] { width: 5.5rem; font-weight: 700; vertical-align: middle; position: sticky; left: 0; z-index: 1; background: var(--bg); }
+  table.data.states thead th:first-child { width: 5.5rem; position: sticky; left: 0; z-index: 1; }
+  table.data.states thead th:not(:first-child) { text-align: center; white-space: normal; }
+  table.data.states tbody th { border-bottom: 0; }
+  table.data.states td { min-width: 5.5rem; padding: .5rem .4rem; text-align: center; vertical-align: middle; font-size: .9rem; color: var(--muted); border: .25rem solid transparent; background-clip: padding-box; border-radius: calc(var(--radius-sm) * .5 + .25rem); }
+  table.data.states tbody tr:hover td { background-color: transparent; }
   /* Keep chips off the table's rounded corners. */
-  table.data.lanes tbody tr:last-child > td { border-bottom: .5rem solid transparent; }
-  table.data.lanes tr > td:last-child { border-right-width: .5rem; }
-  table.data.lanes td[data-state] { color: var(--fg); }
-  table.data.lanes tbody tr > td[data-state="key"] { background-color: var(--accent-fill); color: #fff; font-weight: 700; }
-  table.data.lanes tbody tr > td[data-state="on"] { background-color: var(--accent-soft); }
-  table.data.lanes td[data-state="partial"] { color: var(--accent); outline: 1.5px dashed var(--accent-line); outline-offset: -.3rem; }
-  table.data.lanes tbody tr > td[data-state="risk"] { background-color: var(--con-soft); color: var(--con); font-weight: 700; }
-  @media (max-width: 600px) { table.data.lanes :is(th[scope="row"], thead th:first-child) { width: 4rem; } table.data.lanes td { min-width: 4.5rem; font-size: .82rem; } }
+  table.data.states tbody tr:last-child > td { border-bottom: .5rem solid transparent; }
+  table.data.states tr > td:last-child { border-right-width: .5rem; }
+  table.data.states td[data-state] { color: var(--fg); }
+  table.data.states tbody tr > td[data-state="key"] { background-color: var(--accent-fill); color: #fff; font-weight: 700; }
+  table.data.states tbody tr > td[data-state="on"] { background-color: var(--accent-soft); }
+  table.data.states td[data-state="partial"] { color: var(--accent); outline: 1.5px dashed var(--accent-line); outline-offset: -.3rem; }
+  table.data.states tbody tr > td[data-state="risk"] { background-color: var(--con-soft); color: var(--con); font-weight: 700; }
+  @media (max-width: 600px) { table.data.states :is(th[scope="row"], thead th:first-child) { width: 4rem; } table.data.states td { min-width: 4.5rem; font-size: .82rem; } }
   .datatable-wrapper .datatable-top { padding: 0 0 .6rem; }
   .datatable-wrapper .datatable-bottom { padding: .6rem 0 0; }
   .datatable-wrapper .datatable-container, .datatable-wrapper.no-header .datatable-container, .datatable-wrapper.no-footer .datatable-container { border: 0; overflow-x: auto; }

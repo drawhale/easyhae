@@ -84,7 +84,7 @@ Break the content into chunks, then pick a form by the *shape* of each chunk:
 | Ordered steps | Numbered list | `references/text.md` |
 | Unordered items (3–7) | Bullet list | `references/text.md` |
 | Exact values, many attributes | Table | `references/table.md` |
-| Several parallel tracks over a few points in time, a short state each | Lane grid | `references/table.md` §8.1 |
+| How the state of several items changes across a few ordered steps | State grid | `references/table.md` §8.1 |
 | Trend, ranking, distribution, share | Chart | `references/chart.md` |
 | Structure, flow, relationships, states | Diagram | `references/diagram.md` |
 | One headline number | KPI tile with a baseline ("+12% vs last month") | `references/chart.md` §2.12 |
@@ -124,7 +124,7 @@ The template ships the visual system, so don't restyle it per page:
 | Diagram | `<figure>` with `<pre class="mermaid">` Mermaid source. Optional JSON attributes keyed by node id: `data-links` (→ `data-link`), `data-tips` (tooltips), `data-steps` (step numbers). Mark the key node with `classDef accent stroke-width:2px` + `class X accent` |
 | Sortable / searchable table | `<table class="data" data-sortable data-filter>` with a `<caption>` stating the conclusion; numeric `th`/`td` get `class="num"`; the key row gets `class="highlight"` |
 | Comparison table (options as columns) | `<table class="data compare pick">`: criteria in the first column, candidates in the middle, the chosen option in the last column (`pick` highlights it; leave `pick` off for an open comparison with no recommendation). On narrow screens the first and last columns stay fixed and only the candidates scroll; the caption is moved above the table so it doesn't scroll away. Mark a cell `data-eval="pro"` or `data-eval="con"` when one option clearly wins or loses on that row; leave ties unmarked. The template then adds Pros / Cons toggles at the right end of the caption line, off by default: the table stays plain until a reader asks to see the trade-offs |
-| Lane grid (tracks × time) | `<table class="data lanes">`: one row per track with `<th scope="row">`, one column per point in time or release. Each cell holds a word or two; mark it with `data-state`: `key` (the event the reader should look at, filled accent, use sparingly), `on` (something happens, soft fill), `partial` (present but not visible or not complete, dashed outline), `risk` (a problem, vermillion). An empty cell shows `—`. When comparing options, give each option its own grid with the same rows and columns |
+| State grid (items × steps) | `<table class="data states">`: one row per item with `<th scope="row">`, one column per step in order (points in time, stages, versions, scenarios). Each cell holds a word or two naming the item's state at that step; mark it with `data-state`: `key` (the state the takeaway is about, filled accent, use sparingly), `on` (active or in progress, soft fill), `partial` (partly there, pending, or not yet visible, dashed outline), `risk` (a problem or blocked, vermillion). A cell with no state shows `—`. When comparing options, give each option its own grid with the same rows and columns |
 | Glossary tooltip | `<span class="term" tabindex="0" data-def="definition">term</span>` |
 | Linked highlight | Same `data-link="key"` on text spans, table rows, and (via `data-links`) diagram nodes |
 | Basic / expert toggle | Wrap expert-only content in `data-level="expert"` |
