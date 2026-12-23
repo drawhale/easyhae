@@ -131,6 +131,25 @@ Always choose a default sort; avoid "insertion order".
 | Sparklines (Tufte) | A trend per row |
 | Status icons | Status with shape or text, not color only (color-blind safe) |
 
+### 8.1 Lane grid (tracks × time)
+Also called a swimlane timeline or rollout matrix. Rows are parallel tracks (teams, repos, platforms, services), columns are a few discrete points in time (releases, weeks, phases), and each cell is a short categorical state ("Launch", "Review", "Defect", "—"). The reader reads a row to follow one track and a column to see what happens together at one moment.
+
+| Fits | Use something else |
+|---|---|
+| Rollout or release plan per platform | Durations and overlaps that matter (start, end, length) → Gantt |
+| Scenario comparison: what each option does to the same tracks (one grid per option) | Numbers in the cells → plain table or heatmap table |
+| Migration schedule per service, feature availability per phase | One track only → numbered list or timeline |
+| On-call or shift rotation | More than ~6 columns on a phone → split by period |
+
+Rules:
+- **States are few and named.** Up to four states plus empty; the word in the chip says the state, the fill only repeats it.
+- **One `key` state.** Fill only the event the takeaway is about (e.g. the launch); everything else stays soft or outlined.
+- **Caption = what changes**, e.g. "FE and mobile move to the 12/30 release", not "Release plan".
+- **Options as separate grids, same axes.** Stack them so the eye compares the same cell across options (small multiples). Put the chosen option last, as with comparison tables (§4 rule 7).
+- **Under each grid, one line on when it fits** ("Choose this when …") if the grids are options.
+
+Markup and states: SKILL.md, "Lane grid" row. The first column stays fixed when the grid scrolls sideways.
+
 ---
 
 ## 9. Small screens
@@ -151,4 +170,5 @@ Always choose a default sort; avoid "insertion order".
 - [ ] Numbers right-aligned, tabular, consistent decimals?
 - [ ] Units in headers?
 - [ ] Zero / N/A / no-data distinguished?
+- [ ] Lane grid: few named states, one `key`, same axes across option grids?
 - [ ] Single highlight; title states the conclusion?
