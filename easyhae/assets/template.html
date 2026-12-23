@@ -956,6 +956,23 @@ flowchart LR
       if (spec.horizontal) { scales.x = valueAxis; scales.y = catAxis; } else { scales.y = valueAxis; scales.x = catAxis; }
       if (spec.stacked) { scales.x.stacked = true; scales.y.stacked = true; }
     }
+    if (spec.type === "scatter" && !window.Chart.Interaction.modes.pointOrLabel) {
+      // A labelled scatter point also answers hovers on its label text (drawn by directLabels at x + 9, same font),
+      // because readers point at the name, not the 5px dot.
+      window.Chart.Interaction.modes.pointOrLabel = function (ch, e, opts, useFinal) {
+        var hits = window.Chart.Interaction.modes.point(ch, e, opts, useFinal);
+        if (hits.length) return hits;
+        var ctx = ch.ctx; ctx.save(); ctx.font = "600 12px " + css("--font");
+        ch.data.datasets.forEach(function (ds, di) {
+          if (!ch.isDatasetVisible(di)) return;
+          ch.getDatasetMeta(di).data.forEach(function (el, i) {
+            var d = ds.data[i];
+            if (d && d.label && e.x >= el.x + 9 && e.x <= el.x + 9 + ctx.measureText(d.label).width && Math.abs(e.y - el.y) <= 8) hits.push({ element: el, datasetIndex: di, index: i });
+          });
+        });
+        ctx.restore(); return hits.slice(0, 1);
+      };
+    }
     var chart = new window.Chart(canvas, {
       type: spec.type, plugins: [directLabels],
       data: { labels: spec.labels, datasets: datasets },
@@ -963,7 +980,7 @@ flowchart LR
         indexAxis: spec.horizontal ? "y" : "x", responsive: true, maintainAspectRatio: false,
         animation: reduceMotion ? false : { duration: 500 },
         layout: { padding: { right: spec.type === "line" ? 80 : (spec.horizontal || spec.type === "scatter" ? 60 : 8), top: 18 } },
-        interaction: { mode: spec.type === "line" ? "index" : "nearest", intersect: spec.type !== "line" },
+        interaction: { mode: spec.type === "line" ? "index" : spec.type === "scatter" ? "pointOrLabel" : "nearest", intersect: spec.type !== "line" },
         plugins: {
           legend: { display: spec.type === "doughnut" || ((spec.type === "bar" || spec.type === "scatter") && !single), labels: { color: fg, usePointStyle: true } },
           tooltip: { backgroundColor: fg, titleColor: css("--bg"), bodyColor: css("--bg"), padding: 10, cornerRadius: 8,
