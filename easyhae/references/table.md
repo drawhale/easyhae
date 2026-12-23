@@ -144,6 +144,7 @@ Also called a status matrix; with time as the columns, a swimlane timeline. Rows
 
 Rules:
 - **Columns in order.** Left to right is the order the steps happen in, so a row reads as a sequence of changes.
+- **Steps fine enough to show the change.** If the point is *when within* a period something happens (Tuesday deploy, Thursday cutoff), use days as columns and group them under their period with a second header row (`<th colspan>`), not one column per period.
 - **States are few and named.** Up to four states plus empty; the word in the chip says the state, the fill only repeats it.
 - **One `key` state.** Fill only the state the takeaway is about (reached, launched, changed); everything else stays soft or outlined.
 - **Caption = what changes**, e.g. "Mobile catches up with web by week 3", not "Status by week".

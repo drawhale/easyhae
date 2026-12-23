@@ -191,7 +191,7 @@
   /* Comparison table: options as columns, the chosen one last. The criteria column and the chosen column stay put; only the
      candidates between them scroll. Column minimums make many candidates overflow instead of squeezing into slivers. */
   table.data.compare :is(th, td) { min-width: 7rem; }
-  /* The script lifts a comparison table's caption above its scroll box (a <caption> would scroll sideways with the table). */
+  /* The script lifts a comparison or state grid caption above its scroll box (a <caption> would scroll sideways with the table). */
   .table-caption { font-weight: 700; margin: .75rem 0 0; color: var(--fg); }
   .table-caption + .table-wrap { margin-top: .5rem; }
   table.data.compare :is(th, td):is(:first-child, :last-child) { min-width: 5rem; }
@@ -216,8 +216,9 @@
   /* State grid: items as rows, ordered steps (time, stage, version, scenario) as columns, a short state chip per cell.
      Every chip carries its word, so the fill only repeats what the text says (never color alone). A transparent border is the gap between chips. */
   table.data.states th[scope="row"] { width: 1%; white-space: nowrap; font-weight: 700; vertical-align: middle; position: sticky; left: 0; z-index: 1; background: var(--bg); }
-  table.data.states thead th:first-child { width: 1%; white-space: nowrap; position: sticky; left: 0; z-index: 1; }
-  table.data.states thead th:not(:first-child) { text-align: center; white-space: normal; }
+  /* Steps may be grouped under a second header row (e.g. dates under their release); only the top-left cell is the row-label column. */
+  table.data.states thead th { text-align: center; white-space: normal; }
+  table.data.states thead tr:first-child > th:first-child { width: 1%; white-space: nowrap; text-align: left; position: sticky; left: 0; z-index: 1; }
   table.data.states tbody th { border-bottom: 0; }
   table.data.states td { min-width: 5.5rem; padding: .5rem .4rem; text-align: center; vertical-align: middle; font-size: .9rem; color: var(--muted); border: .25rem solid transparent; background-clip: padding-box; border-radius: calc(var(--radius-sm) * .5 + .25rem); }
   table.data.states tbody tr:hover td { background-color: transparent; }
@@ -810,11 +811,11 @@ flowchart LR
     });
   }
 
-  /* Comparison tables scroll sideways inside .table-wrap, and sticky positioning doesn't apply to <caption>,
+  /* Comparison tables and state grids scroll sideways inside .table-wrap, and sticky positioning doesn't apply to <caption>,
      so move the caption above the scroll box and keep it as the table's accessible name. */
-  $$("table.data.compare > caption").forEach(function (cap, i) {
+  $$("table.data:is(.compare, .states) > caption").forEach(function (cap, i) {
     var table = cap.parentNode, wrap = table.closest(".table-wrap") || table, title = document.createElement("p");
-    title.className = "table-caption"; title.id = (table.id || "easyhae-compare-" + i) + "-caption";
+    title.className = "table-caption"; title.id = (table.id || "easyhae-table-" + i) + "-caption";
     while (cap.firstChild) title.appendChild(cap.firstChild);
     table.removeChild(cap); table.setAttribute("aria-labelledby", title.id);
     wrap.parentNode.insertBefore(title, wrap);
