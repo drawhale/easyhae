@@ -82,6 +82,7 @@ Break the content into chunks, then pick a form by the *shape* of each chunk:
 |---|---|---|
 | Argument, reasons, conditions | Short prose paragraphs | `references/text.md` |
 | Ordered steps | Numbered list | `references/text.md` |
+| A short linear process (3–5 steps) where who does each step matters | Step line | `references/diagram.md` §"No diagram needed" |
 | Unordered items (3–7) | Bullet list | `references/text.md` |
 | Exact values, many attributes | Table | `references/table.md` |
 | How the state of several items changes across a few ordered steps | State grid | `references/table.md` §8.1 |
@@ -125,6 +126,7 @@ The template ships the visual system, so don't restyle it per page:
 | Sortable / searchable table | `<table class="data" data-sortable data-filter>` with a `<caption>` stating the conclusion; numeric `th`/`td` get `class="num"`; the key row gets `class="highlight"` |
 | Comparison table (options as columns) | `<table class="data compare pick">`: criteria in the first column, candidates in the middle, the chosen option in the last column (`pick` highlights it; leave `pick` off for an open comparison with no recommendation). On narrow screens the first and last columns stay fixed and only the candidates scroll; the caption is moved above the table so it doesn't scroll away. Mark a cell `data-eval="pro"` or `data-eval="con"` when one option clearly wins or loses on that row; leave ties unmarked. The template then adds Pros / Cons toggles at the right end of the caption line, off by default: the table stays plain until a reader asks to see the trade-offs |
 | State grid (items × steps) | `<table class="data states">`: one row per item with `<th scope="row">`, one column per step in order (points in time, stages, versions, scenarios). Each cell holds a word or two naming the item's state at that step; mark it with `data-state`: `key` (the state the takeaway is about, accent, use sparingly), `on` (active or in progress, gray), `partial` (partly there, pending, or not yet visible, dashed outline), `risk` (a problem or blocked, vermillion). Each chip is a ring in its state color around a pale fill of the same color. A cell with no state shows `—`. When comparing options, give each option its own grid with the same rows and columns |
+| Step line (short linear process) | `<ol class="stepline">` with one `<li>` per step: `<span class="who">` (who does it), `<b>` (what happens), `<p>` (the result, one or two lines). Add `data-kind="auto"` to steps of a second kind, such as automatic or system steps; the dot fills with the accent and the `.who` text says the kind, so the fill is never the only cue. Horizontal on wide screens, vertical on phones. Use 3–5 steps; longer or branching processes are a numbered list or a diagram |
 | Glossary tooltip | `<span class="term" tabindex="0" data-def="definition">term</span>` |
 | Linked highlight | Same `data-link="key"` on text spans, table rows, and (via `data-links`) diagram nodes |
 | Basic / expert toggle | Wrap expert-only content in `data-level="expert"` |
@@ -222,3 +224,4 @@ Keep the message short. The page is the deliverable.
 | `references/rubric.md` | Step 8: scoring items, purpose weights and thresholds, gates, revision loop |
 | `scripts/easyhae_eval.py` | Step 8: `lint` (mechanical checks) and `score` (weighted score, pass/fail, fix list) |
 | `assets/template.html` | Step 7, as the starting point for every page |
+| `assets/components.html` | To see every form above rendered with its markup. Generated from the template by `scripts/build_components.py`; rerun the script after changing the template |

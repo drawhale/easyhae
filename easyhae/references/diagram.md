@@ -179,6 +179,8 @@ Tversky, Morrison & Bétrancourt (2002): most studies showing animation beats st
 
 **No diagram needed** when connections are purely linear (A → B → C); a numbered list is faster. Diagrams earn their place with **branches, parallelism, cycles, or many-to-many relations**.
 
+In between sits the **step line** (`ol.stepline`): a linear process of 3–5 steps where each step has an actor and a short result, such as "item owner decides → chapter lead moves issues → automatic: not re-added → automatic: announced". It reads left to right like a timeline, names who acts at each step, and marks automatic steps with a filled dot. Use it when the hand-offs between people and systems are the point; use a numbered list when the steps are all done by the reader.
+
 ---
 
 ## 5. Implementation (Mermaid via the template)
